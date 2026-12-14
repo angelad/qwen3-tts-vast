@@ -15,28 +15,24 @@ from qwen_tts import Qwen3TTSModel
 MODEL_ID = os.environ.get('QWEN_TTS_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')
 
 SHIRO_ES_INSTRUCT = (
-    'Strictly young 22-year-old Mexican woman, light feminine higher-pitched sweet voice, '
-    'warm, slightly shy, affectionate and expressive with natural soft breathing, '
-    'native Mexican Spanish accent with zero English accent, never deep or masculine.'
+    'Voz estrictamente femenina de mujer joven mexicana de 22 años, tono dulce, ligero y agudo, '
+    'cálida, cariñosa, expresiva y con respiración suave natural, hablando en español nativo de México con pronunciación clara.'
 )
 SHIRO_WHISPER_ES_INSTRUCT = (
-    'Exact same young 22-year-old Mexican woman voice as Shiro, light feminine higher-pitched timbre, '
-    'very soft close-to-mic whispered inner thoughts, gentle, intimate and hushed, '
-    'native Mexican Spanish accent with zero English accent, never deep or masculine.'
+    'Exactamente la misma voz femenina joven mexicana de 22 años, timbre femenino ligero y agudo, '
+    'hablando en un susurro muy suave e íntimo cerca del micrófono como pensamientos internos en español nativo de México, '
+    'nunca voz grave ni masculina.'
 )
 ORPHIE_ES_INSTRUCT = (
-    'Strictly young 21-year-old Latin American woman, light sweet bright feminine higher-pitched voice, '
-    'tender, slightly flustered and heartfelt conversational delivery, '
-    'native Spanish accent with zero English accent, never deep or masculine.'
+    'Voz estrictamente femenina de mujer joven latinoamericana de 21 años, tono dulce, brillante y agudo, '
+    'tierna, algo tímida y expresiva, hablando en español latinoamericano nativo.'
 )
 ORPHIE_WHISPER_ES_INSTRUCT = (
-    'Exact same young 21-year-old Latin American woman voice as Orphie, light feminine higher-pitched timbre, '
-    'very soft close-to-mic whispered inner thoughts, gentle, shy and intimate, '
-    'native Spanish accent with zero English accent, never deep or masculine.'
+    'Exactamente la misma voz femenina joven latinoamericana de 21 años, timbre femenino ligero y agudo, '
+    'susurro suave e íntimo cerca del micrófono en español latinoamericano nativo, nunca voz grave ni masculina.'
 )
 NARRATOR_ES_INSTRUCT = (
-    'Warm, calm, smooth adult male Mexican Spanish storyteller narrator voice, '
-    'clear native Spanish pronunciation with zero English accent, intimate and steady.'
+    'Voz masculina adulta cálida, serena y suave de narrador mexicano, pronunciación clara en español nativo de México.'
 )
 SHIRO_EN_INSTRUCT = (
     'Strictly young 22-year-old woman, light feminine higher-pitched sweet voice, '
@@ -63,7 +59,26 @@ VOICE_PROFILES = {
     'shiro-whisper-en': {'language': 'English', 'instruct': SHIRO_WHISPER_EN_INSTRUCT},
 }
 
-EMOTION_MAP = {
+EMOTION_MAP_ES = {
+    'whispering': 'susurrando suave e íntimamente cerca del micrófono',
+    'whispers': 'susurrando suavemente',
+    'soft': 'hablando con voz suave y tierna',
+    'nervous': 'hablando con nerviosismo y ligera duda',
+    'sighs': 'con un suspiro cálido y audible',
+    'gasps': 'con un suave jadeo de sorpresa o emoción',
+    'giggles': 'con una risita ligera y juguetona',
+    'laughs': 'riendo con calidez mientras habla',
+    'chuckles': 'con una risa suave por lo bajo',
+    'happy': 'con tono alegre y sonriente',
+    'excited': 'hablando con entusiasmo y energía',
+    'surprised': 'sonando genuinamente sorprendida',
+    'sad': 'hablando suave con tierna tristeza',
+    'trembling': 'con la voz temblando ligeramente de emoción',
+    'sarcastic': 'hablando con sarcasmo suave y juguetón',
+    'crying': 'con la voz entrecortada por emoción suave',
+}
+
+EMOTION_MAP_EN = {
     'whispering': 'whispering softly and intimately close to the mic',
     'whispers': 'whispering softly',
     'soft': 'speaking softly and tenderly',
@@ -111,13 +126,14 @@ def resolve_language(explicit_lang: Optional[str], profile_lang: str) -> str:
     return profile_lang or 'Spanish'
 
 
-def extract_emotion_cues(text: str) -> tuple[str, list[str]]:
+def extract_emotion_cues(text: str, lang: str) -> tuple[str, list[str]]:
     cues: list[str] = []
+    emotion_map = EMOTION_MAP_ES if lang == 'Spanish' else EMOTION_MAP_EN
 
     def _repl(match):
         tag = match.group(1).strip().lower()
-        if tag in EMOTION_MAP:
-            cues.append(EMOTION_MAP[tag])
+        if tag in emotion_map:
+            cues.append(emotion_map[tag])
         elif tag:
             cues.append(tag)
         return ''
@@ -149,19 +165,21 @@ def health():
 
 @app.post('/v1/audio/speech')
 def synthesize(req: SpeechRequest):
-    cleaned_text, cues = extract_emotion_cues(req.input)
+    profile = VOICE_PROFILES.get((req.voice or 'shiro').strip().lower(), VOICE_PROFILES['shiro'])
+    lang = resolve_language(req.language, profile['language'])
+
+    cleaned_text, cues = extract_emotion_cues(req.input, lang)
     if not cleaned_text:
         raise HTTPException(status_code=400, detail='Empty input text')
 
-    profile = VOICE_PROFILES.get((req.voice or 'shiro').strip().lower(), VOICE_PROFILES['shiro'])
     instruct_parts = [profile['instruct']]
     if req.instructions:
         instruct_parts.append(req.instructions.strip())
     if cues:
-        instruct_parts.append('Delivery style: ' + ', '.join(dict.fromkeys(cues)) + '.')
+        prefix = 'Estilo al hablar: ' if lang == 'Spanish' else 'Delivery style: '
+        instruct_parts.append(prefix + ', '.join(dict.fromkeys(cues)) + '.')
 
     instruct = ' '.join(instruct_parts)
-    lang = resolve_language(req.language, profile['language'])
 
     with _lock:
         model = get_model()
