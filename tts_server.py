@@ -4,6 +4,7 @@ import re
 import threading
 from typing import Optional
 
+import numpy as np
 import soundfile as sf
 import torch
 import uvicorn
@@ -59,7 +60,40 @@ VOICE_PROFILES = {
     'shiro-whisper-en': {'language': 'English', 'instruct': SHIRO_WHISPER_EN_INSTRUCT},
 }
 
+WHISPER_PAIR = {
+    'shiro': 'shiro-whisper',
+    'shiro-es': 'shiro-whisper',
+    'orphie': 'orphie-whisper',
+    'orphie-es': 'orphie-whisper',
+    'shiro-en': 'shiro-whisper-en',
+}
+
 EMOTION_MAP_ES = {
+    # Spanish tags
+    'susurro': 'susurrando suave e íntimamente cerca del micrófono',
+    'susurrando': 'susurrando suave e íntimamente cerca del micrófono',
+    'suave': 'hablando con voz suave y tierna',
+    'nerviosa': 'hablando con nerviosismo y ligera duda',
+    'nervioso': 'hablando con nerviosismo y ligera duda',
+    'suspira': 'con un suspiro cálido y audible',
+    'jadea': 'con un suave jadeo de sorpresa o emoción',
+    'risita': 'con una risita ligera y juguetona',
+    'ríe': 'riendo con calidez mientras habla',
+    'rie': 'riendo con calidez mientras habla',
+    'carcajada': 'con una risa cálida y espontánea',
+    'feliz': 'con tono alegre y sonriente',
+    'emocionada': 'hablando con entusiasmo y energía',
+    'sorprendida': 'sonando genuinamente sorprendida',
+    'triste': 'hablando suave con tierna tristeza',
+    'temblando': 'con la voz temblando ligeramente de emoción',
+    'sarcástica': 'hablando con sarcasmo suave y juguetón',
+    'sarcastica': 'hablando con sarcasmo suave y juguetón',
+    'llorando': 'con la voz entrecortada por emoción suave',
+    'coqueta': 'hablando con tono coqueto, dulce y juguetón',
+    'tímida': 'hablando con dulzura y ligera timidez',
+    'timida': 'hablando con dulzura y ligera timidez',
+    'agitada': 'hablando ligeramente agitada y con respiración entrecortada',
+    # Legacy English tags mapped cleanly to Spanish
     'whispering': 'susurrando suave e íntimamente cerca del micrófono',
     'whispers': 'susurrando suavemente',
     'soft': 'hablando con voz suave y tierna',
@@ -143,6 +177,29 @@ def extract_emotion_cues(text: str, lang: str) -> tuple[str, list[str]]:
     return cleaned, cues
 
 
+def split_narration_dialogue(text: str) -> list[tuple[bool, str]]:
+    """Split *whispered narration* and spoken dialogue into ordered segments."""
+    raw_parts = re.split(r'(\*[^*]+\*)', text or '')
+    segments: list[tuple[bool, str]] = []
+    for part in raw_parts:
+        s = part.strip()
+        if not s:
+            continue
+        is_whisper = s.startswith('*') and s.endswith('*') and len(s) >= 2
+        if is_whisper:
+            s = s[1:-1].strip()
+        else:
+            s = s.strip('"\u201c\u201d\u00ab\u00bb').strip()
+        s = re.sub(r'\*+', '', s).strip()
+        if not s or not re.search(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]', s):
+            continue
+        if segments and segments[-1][0] == is_whisper:
+            segments[-1] = (is_whisper, f'{segments[-1][1]} {s}')
+        else:
+            segments.append((is_whisper, s))
+    return segments
+
+
 class SpeechRequest(BaseModel):
     input: str
     voice: str = 'shiro'
@@ -163,34 +220,74 @@ def health():
     return {'ok': True, 'model': MODEL_ID, 'profiles': list(VOICE_PROFILES.keys())}
 
 
-@app.post('/v1/audio/speech')
-def synthesize(req: SpeechRequest):
-    profile = VOICE_PROFILES.get((req.voice or 'shiro').strip().lower(), VOICE_PROFILES['shiro'])
-    lang = resolve_language(req.language, profile['language'])
-
-    cleaned_text, cues = extract_emotion_cues(req.input, lang)
-    if not cleaned_text:
-        raise HTTPException(status_code=400, detail='Empty input text')
-
-    instruct_parts = [profile['instruct']]
-    if req.instructions:
-        instruct_parts.append(req.instructions.strip())
+def _build_instruct(profile_instruct: str, req_instructions: Optional[str], cues: list[str], lang: str) -> str:
+    parts = [profile_instruct]
+    if req_instructions:
+        parts.append(req_instructions.strip())
     if cues:
         prefix = 'Estilo al hablar: ' if lang == 'Spanish' else 'Delivery style: '
-        instruct_parts.append(prefix + ', '.join(dict.fromkeys(cues)) + '.')
+        parts.append(prefix + ', '.join(dict.fromkeys(cues)) + '.')
+    return ' '.join(parts)
 
-    instruct = ' '.join(instruct_parts)
 
-    with _lock:
-        model = get_model()
-        wavs, sr = model.generate_voice_design(
-            text=cleaned_text,
-            language=lang,
-            instruct=instruct,
-        )
+@app.post('/v1/audio/speech')
+def synthesize(req: SpeechRequest):
+    voice_key = (req.voice or 'shiro').strip().lower()
+    if voice_key not in VOICE_PROFILES:
+        voice_key = 'shiro'
+
+    whisper_key = WHISPER_PAIR.get(voice_key)
+    raw_input = req.input or ''
+
+    if whisper_key and '*' in raw_input:
+        segments = split_narration_dialogue(raw_input)
+    else:
+        segments = []
+
+    if segments:
+        chunks = []
+        out_sr = 24000
+        with _lock:
+            model = get_model()
+            for is_whisper, seg_text in segments:
+                seg_profile_key = whisper_key if is_whisper else voice_key
+                seg_profile = VOICE_PROFILES[seg_profile_key]
+                lang = resolve_language(req.language, seg_profile['language'])
+                cleaned_seg, cues = extract_emotion_cues(seg_text, lang)
+                if not cleaned_seg:
+                    continue
+                instruct = _build_instruct(seg_profile['instruct'], req.instructions, cues, lang)
+                wavs, sr = model.generate_voice_design(
+                    text=cleaned_seg,
+                    language=lang,
+                    instruct=instruct,
+                )
+                out_sr = sr
+                if chunks:
+                    chunks.append(np.zeros(int(sr * 0.22), dtype=np.float32))
+                chunks.append(np.asarray(wavs[0], dtype=np.float32))
+
+        if not chunks:
+            raise HTTPException(status_code=400, detail='Empty input text')
+        final_wav = chunks[0] if len(chunks) == 1 else np.concatenate(chunks)
+    else:
+        profile = VOICE_PROFILES[voice_key]
+        lang = resolve_language(req.language, profile['language'])
+        cleaned_text, cues = extract_emotion_cues(raw_input, lang)
+        if not cleaned_text:
+            raise HTTPException(status_code=400, detail='Empty input text')
+        instruct = _build_instruct(profile['instruct'], req.instructions, cues, lang)
+        with _lock:
+            model = get_model()
+            wavs, out_sr = model.generate_voice_design(
+                text=cleaned_text,
+                language=lang,
+                instruct=instruct,
+            )
+        final_wav = wavs[0]
 
     buf = io.BytesIO()
-    sf.write(buf, wavs[0], sr, format='WAV')
+    sf.write(buf, final_wav, out_sr, format='WAV')
     return Response(content=buf.getvalue(), media_type='audio/wav')
 
 
