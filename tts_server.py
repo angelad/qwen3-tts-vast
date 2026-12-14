@@ -197,6 +197,12 @@ def split_narration_dialogue(text: str) -> list[tuple[bool, str]]:
             segments[-1] = (is_whisper, f'{segments[-1][1]} {s}')
         else:
             segments.append((is_whisper, s))
+    if len(segments) > 4:
+        head = segments[:3]
+        tail_is_whisper = segments[3][0]
+        tail_text = ' '.join(seg[1] for seg in segments[3:])
+        head.append((tail_is_whisper, tail_text))
+        segments = head
     return segments
 
 
@@ -247,7 +253,7 @@ def synthesize(req: SpeechRequest):
     if segments:
         chunks = []
         out_sr = 24000
-        with _lock:
+        with _lock, torch.inference_mode():
             model = get_model()
             for is_whisper, seg_text in segments:
                 seg_profile_key = whisper_key if is_whisper else voice_key
@@ -261,6 +267,7 @@ def synthesize(req: SpeechRequest):
                     text=cleaned_seg,
                     language=lang,
                     instruct=instruct,
+                    max_new_tokens=1024,
                 )
                 out_sr = sr
                 if chunks:
@@ -277,12 +284,13 @@ def synthesize(req: SpeechRequest):
         if not cleaned_text:
             raise HTTPException(status_code=400, detail='Empty input text')
         instruct = _build_instruct(profile['instruct'], req.instructions, cues, lang)
-        with _lock:
+        with _lock, torch.inference_mode():
             model = get_model()
             wavs, out_sr = model.generate_voice_design(
                 text=cleaned_text,
                 language=lang,
                 instruct=instruct,
+                max_new_tokens=1024,
             )
         final_wav = wavs[0]
 
