@@ -14,7 +14,7 @@ export HF_HOME="${HF_HOME:-/opt/workspace/hf_cache}"
 mkdir -p "${HF_HOME}"
 
 if [[ "${SERVERLESS:-false}" == "true" || "${VAST_SERVERLESS:-0}" == "1" || -n "${PYWORKER_PORT:-}" ]]; then
-    python "${SCRIPT_DIR}/tts_server.py" > "${MODEL_LOG_FILE}" 2>&1 &
+    python "${SCRIPT_DIR}/tts_server.py" 2>&1 | tee "${MODEL_LOG_FILE}" &
     exec python "${SCRIPT_DIR}/worker.py"
 else
     exec python "${SCRIPT_DIR}/tts_server.py"

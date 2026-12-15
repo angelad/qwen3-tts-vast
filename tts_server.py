@@ -3,8 +3,10 @@ import io
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import threading
+import traceback
 from typing import Optional
 
 import numpy as np
@@ -552,35 +554,40 @@ class SpeechRequest(BaseModel):
 
 @app.on_event('startup')
 def warmup():
-    with _lock:
-        model = get_model()
-        if hasattr(model, 'warmup'):
-            try:
-                model.warmup(prefill_len=100)
-                print('CUDA graph prefill warmup complete', flush=True)
-            except Exception as exc:
-                print(f'model.warmup skipped: {exc}', flush=True)
+    try:
+        with _lock:
+            model = get_model()
+            if hasattr(model, 'warmup'):
+                try:
+                    model.warmup(prefill_len=100)
+                    print('CUDA graph prefill warmup complete', flush=True)
+                except Exception as exc:
+                    print(f'model.warmup skipped: {exc}', flush=True)
 
-        stokie = VOICE_PROFILES['stokie']
-        wav1, sr1 = synthesize_chunk(
-            text='Hola.',
-            language='Spanish',
-            ref_audio=stokie['ref'],
-            ref_text=None,
-            xvec_only=True,
-            temperature=0.78,
-        )
-        wav2, sr2 = synthesize_chunk(
-            text='Espera.',
-            language='Spanish',
-            ref_audio=stokie['intense_ref'],
-            ref_text=stokie['intense_text'],
-            xvec_only=False,
-            temperature=0.84,
-        )
-        if len(wav1) == 0 or len(wav2) == 0:
-            raise RuntimeError('Warmup synthesis returned empty audio')
-        print(f'Qwen3-TTS ready (model={MODEL_ID}, xvec_samples={len(wav1)}@{sr1}, icl_samples={len(wav2)}@{sr2})', flush=True)
+            stokie = VOICE_PROFILES['stokie']
+            wav1, sr1 = synthesize_chunk(
+                text='Hola.',
+                language='Spanish',
+                ref_audio=stokie['ref'],
+                ref_text=None,
+                xvec_only=True,
+                temperature=0.78,
+            )
+            wav2, sr2 = synthesize_chunk(
+                text='Espera.',
+                language='Spanish',
+                ref_audio=stokie['intense_ref'],
+                ref_text=stokie['intense_text'],
+                xvec_only=False,
+                temperature=0.84,
+            )
+            if len(wav1) == 0 or len(wav2) == 0:
+                raise RuntimeError('Warmup synthesis returned empty audio')
+            print(f'Qwen3-TTS ready (model={MODEL_ID}, xvec_samples={len(wav1)}@{sr1}, icl_samples={len(wav2)}@{sr2})', flush=True)
+    except Exception:
+        traceback.print_exc(file=sys.stdout)
+        sys.stdout.flush()
+        raise
 
 
 @app.get('/health')
