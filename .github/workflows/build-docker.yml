@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       preload_model:
-        description: 'Pre-descargar pesos de Qwen3-TTS dentro de la imagen (~9-10 GB)'
+        description: 'Pre-descargar pesos de Qwen3-TTS-12Hz-1.7B-Base dentro de la imagen (~5.2 GB)'
         required: true
         type: boolean
-        default: false
+        default: true
 
 jobs:
   build-and-push:
@@ -49,6 +49,6 @@ jobs:
           push: true
           tags: ghcr.io/${{ steps.meta.outputs.owner }}/qwen3-tts-vast:latest
           build-args: |
-            PRELOAD_MODEL=${{ inputs.preload_model == true && '1' || '0' }}
+            PRELOAD_MODEL=${{ github.event_name == 'workflow_dispatch' && inputs.preload_model == false && '0' || '1' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
