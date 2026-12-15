@@ -376,25 +376,25 @@ def _fade_edges(wav: np.ndarray, sr: int = DEFAULT_SR, ms: float = 10.0) -> np.n
 
 
 def apply_soft_thought_fx(wav: np.ndarray, sr: int = DEFAULT_SR) -> np.ndarray:
-    """Gentle close-mic warmth for *narration* without muting presence (>4kHz preserved)."""
+    """Ultra-light close-mic warmth for *narration* preserving natural vocal clarity."""
     if len(wav) == 0:
         return wav.astype(np.float32)
     x = wav.astype(np.float32) - float(np.mean(wav))
     n = len(x)
     freqs = np.fft.rfftfreq(n, 1.0 / float(sr))
     spec = np.fft.rfft(x)
-    h_shelf = 1.0 / np.sqrt(1.0 + (freqs / 7500.0) ** 2)
+    h_shelf = 1.0 / np.sqrt(1.0 + (freqs / 9000.0) ** 2)
     h_warmth = 1.0 / np.sqrt(1.0 + (freqs / 240.0) ** 4)
-    h_total = (0.72 + 0.28 * h_shelf + 0.08 * h_warmth).astype(np.float32)
+    h_total = (0.86 + 0.14 * h_shelf + 0.05 * h_warmth).astype(np.float32)
     y = np.fft.irfft(spec * h_total, n=n).astype(np.float32)
     y = y - float(np.mean(y))
     rms = float(np.sqrt(np.mean(y * y)))
     if rms > 1e-6:
-        gain = min(0.068 / rms, 0.72 / max(float(np.max(np.abs(y))), 1e-6))
+        gain = min(0.078 / rms, 0.78 / max(float(np.max(np.abs(y))), 1e-6))
         y = y * gain
     peak = float(np.max(np.abs(y)))
-    if peak > 0.72:
-        y = y * (0.72 / peak)
+    if peak > 0.78:
+        y = y * (0.78 / peak)
     return _fade_edges(y, sr, ms=10.0)
 
 
@@ -423,8 +423,10 @@ def select_ref_and_mode(
     primary_ref = profile['ref']
     primary_text = profile.get('ref_text')
 
-    # Narration always keeps the character's main voice in xvec_only + soft FX
+    # Narration: use clean ICL when verified transcript exists (avoids xvec robotic flatness)
     if is_narration:
+        if mode != 'xvec' and primary_text:
+            return primary_ref, primary_text, False, True, 0.72
         return primary_ref, None, True, True, 0.70
 
     if profile.get('default_whisper'):
@@ -436,7 +438,7 @@ def select_ref_and_mode(
         use_soft = any(t in WHISPER_TAGS for t in tags)
         return primary_ref, None, True, use_soft, (0.70 if use_soft else 0.72)
 
-    # 7-state emotional routing (verified clean ICL clips; neutral dialogue uses xvec_only)
+    # 7-state emotional routing (verified clean ICL clips; neutral dialogue also uses clean ICL when available)
     chosen_ref = primary_ref
     chosen_text = primary_text
     use_soft = False
@@ -469,8 +471,7 @@ def select_ref_and_mode(
         use_soft = True
         temp = 0.70
     else:
-        # Neutral dialogue in 'auto': xvec_only is cleanest and fastest; 'icl' forces transcript
-        if mode == 'icl' and primary_text:
+        if primary_text:
             return primary_ref, primary_text, False, False, 0.72
         return primary_ref, None, True, False, 0.72
 
@@ -478,20 +479,20 @@ def select_ref_and_mode(
     return chosen_ref, (None if use_xvec else chosen_text), use_xvec, use_soft, temp
 
 
-def select_sfx_path(profile: dict, tags: list[str]) -> Optional[str]:
+def select_sfx(profile: dict, tags: list[str]) -> tuple[Optional[str], Optional[str]]:
     sfx_map = profile.get('sfx') or {}
     if not sfx_map or not tags:
-        return None
+        return None, None
     for tag in tags:
         if tag in SFX_GIGGLE_TAGS and sfx_map.get('giggle'):
-            return sfx_map['giggle']
+            return 'giggle', sfx_map['giggle']
         if tag in SFX_GASP_TAGS and sfx_map.get('gasp'):
-            return sfx_map['gasp']
+            return 'gasp', sfx_map['gasp']
         if tag in SFX_MOAN_TAGS and sfx_map.get('moan'):
-            return sfx_map['moan']
+            return 'moan', sfx_map['moan']
         if tag in SFX_SIGH_TAGS and sfx_map.get('sigh'):
-            return sfx_map['sigh']
-    return None
+            return 'sigh', sfx_map['sigh']
+    return None, None
 
 
 def load_and_scale_sfx(sfx_path: str, target_rms: float, target_sr: int) -> Optional[np.ndarray]:
@@ -696,6 +697,26 @@ def synthesize(req: SpeechRequest):
             if not cleaned_seg:
                 continue
 
+            sfx_key, sfx_path = (None, None) if is_narration else select_sfx(profile, tags)
+            if sfx_key == 'giggle':
+                stripped = re.sub(
+                    r'^(?:(?:j[aei]j[aei]+|h[ae]h[ae]+|k[ae]k[ae]+)[,\s.…!¡?¿]*)+',
+                    '',
+                    cleaned_seg,
+                    flags=re.IGNORECASE,
+                ).strip()
+                if stripped:
+                    cleaned_seg = stripped
+            elif sfx_key == 'sigh':
+                stripped = re.sub(
+                    r'^(?:(?:ay+|ah+)[,\s.…!¡]*)+',
+                    '',
+                    cleaned_seg,
+                    flags=re.IGNORECASE,
+                ).strip()
+                if stripped:
+                    cleaned_seg = stripped
+
             ref_audio, ref_text, use_xvec, use_soft_fx, temp = select_ref_and_mode(
                 profile=profile,
                 is_narration=is_narration,
@@ -731,14 +752,12 @@ def synthesize(req: SpeechRequest):
             else:
                 seg_wav = normalize_dialogue_audio(seg_wav, out_sr)
 
-            if not is_narration:
-                sfx_path = select_sfx_path(profile, tags)
-                if sfx_path:
-                    seg_rms = float(np.sqrt(np.mean(seg_wav * seg_wav))) if len(seg_wav) else 0.105
-                    sfx_wav = load_and_scale_sfx(sfx_path, seg_rms, out_sr)
-                    if sfx_wav is not None and len(sfx_wav) > 0:
-                        breath_gap = np.zeros(int(out_sr * 0.07), dtype=np.float32)
-                        seg_wav = np.concatenate([sfx_wav, breath_gap, seg_wav])
+            if not is_narration and sfx_path:
+                seg_rms = float(np.sqrt(np.mean(seg_wav * seg_wav))) if len(seg_wav) else 0.105
+                sfx_wav = load_and_scale_sfx(sfx_path, seg_rms, out_sr)
+                if sfx_wav is not None and len(sfx_wav) > 0:
+                    breath_gap = np.zeros(int(out_sr * 0.07), dtype=np.float32)
+                    seg_wav = np.concatenate([sfx_wav, breath_gap, seg_wav])
 
             if chunks:
                 pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
