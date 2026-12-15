@@ -78,6 +78,11 @@
         "file": "stokie-sfx-moan.wav",
         "dur": 2.057,
         "rms": 0.18
+      },
+      "pant": {
+        "file": "stokie-sfx-pant.wav",
+        "dur": 1.95,
+        "rms": 0.1687
       }
     }
   },
@@ -148,13 +153,23 @@
       },
       "sigh": {
         "file": "valeria-sfx-sigh.wav",
-        "dur": 1.357,
-        "rms": 0.101
+        "dur": 0.71,
+        "rms": 0.0926
       },
       "moan": {
         "file": "valeria-sfx-moan.wav",
         "dur": 2.1,
         "rms": 0.095
+      },
+      "pant": {
+        "file": "valeria-sfx-pant.wav",
+        "dur": 1.95,
+        "rms": 0.1699
+      },
+      "gasp": {
+        "file": "valeria-sfx-gasp.wav",
+        "dur": 0.411,
+        "rms": 0.1472
       }
     }
   }
