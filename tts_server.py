@@ -177,7 +177,9 @@ def load_refs_manifest():
             enriched['ref'] = os.path.join(REF_DIR, normal['file'])
             enriched['ref_text'] = normal['text']
 
-        for state in ('whisper', 'playful', 'nervous', 'intense', 'surprised', 'shout', 'yielding', 'choked'):
+        for state in ('whisper', 'playful', 'nervous', 'intense', 'surprised', 'shout', 'yielding', 'choked',
+                      'complain', 'annoyed', 'worried', 'teary', 'excited', 'exercise', 'curious',
+                      'seductive', 'sleepy', 'scared', 'scared_intense', 'firm'):
             clip = clips.get(state)
             if clip:
                 enriched[f'{state}_ref'] = os.path.join(REF_DIR, clip['file'])
@@ -212,19 +214,35 @@ WHISPER_TAGS = {
     'whispering', 'whispers', 'soft',
 }
 PLAYFUL_TAGS = {
-    'risita', 'ríe', 'rie', 'carcajada', 'coqueta', 'feliz', 'emocionada',
-    'giggles', 'laughs', 'chuckles', 'happy', 'excited',
+    'risita', 'ríe', 'rie', 'carcajada', 'coqueta', 'feliz',
+    'giggles', 'laughs', 'chuckles', 'happy',
 }
 NERVOUS_TAGS = {
-    'nerviosa', 'nervioso', 'temblando', 'triste', 'llorando', 'suspira',
-    'nervous', 'trembling', 'sad', 'crying', 'sighs',
+    'nerviosa', 'nervioso', 'temblando', 'suspira',
+    'nervous', 'trembling', 'sighs',
 }
+# Estados de emoción de la tanda 5 (clave del manifest -> etiquetas).
+COMPLAIN_TAGS = {'se queja', 'queja', 'quejándose', 'quejandose', 'protesta', 'berrinche', 'reclama', 'complains', 'whines'}
+ANNOYED_TAGS = {'molesta', 'molesto', 'irritada', 'fastidiada', 'harta', 'sarcástica', 'sarcastica', 'cortante',
+                'annoyed', 'irritated'}
+WORRIED_TAGS = {'preocupada', 'preocupado', 'angustiada', 'inquieta', 'insegura', 'worried', 'anxious'}
+TEARY_TAGS = {'llorosa', 'llorando', 'llora', 'triste', 'con lágrimas', 'al borde del llanto', 'voz quebrada',
+              'crying', 'tearful', 'sad'}
+EXCITED_TAGS = {'emocionada', 'emocionado', 'entusiasmada', 'eufórica', 'euforica', 'ilusionada', 'excited', 'thrilled'}
+EXERCISE_TAGS = {'corriendo', 'sin aliento', 'agotada', 'exhausta', 'haciendo ejercicio', 'entrenando', 'ejercicio',
+                 'running', 'out of breath', 'exhausted'}
+CURIOUS_TAGS = {'intrigada', 'intrigado', 'curiosa', 'curioso', 'pregunta', 'curious', 'intrigued'}
+SEDUCTIVE_TAGS = {'seductora', 'sensual', 'provocativa', 'insinuante', 'seductive', 'sultry'}
+SLEEPY_TAGS = {'adormilada', 'somnolienta', 'soñolienta', 'medio dormida', 'dormida', 'sleepy', 'drowsy'}
+SCARED_TAGS = {'asustada', 'asustado', 'con miedo', 'temerosa', 'miedo', 'scared', 'afraid'}
+SCARED_INTENSE_TAGS = {'aterrada', 'aterrorizada', 'en pánico', 'pánico', 'panico', 'terror', 'terrified', 'panicking'}
+FIRM_TAGS = {'firme', 'seria', 'serio', 'autoritaria', 'severa', 'ordena', 'firm', 'serious', 'stern'}
 INTENSE_TAGS = {
     'gime', 'gemido', 'gemidos', 'jadea', 'jadeo', 'jadeando', 'agitada', 'suplica',
     'moans', 'moaning', 'gasps', 'panting',
 }
 SURPRISED_TAGS = {
-    'sorprendida', 'asustada', 'surprised', 'scared',
+    'sorprendida', 'surprised',
 }
 SHOUT_TAGS = {
     'grita', 'grito', 'gritando', 'enojada', 'enojado', 'furiosa',
@@ -240,9 +258,9 @@ CHOKED_TAGS = {
     'choked', 'choking', 'breathless',
 }
 
-SFX_GIGGLE_TAGS = {'risita', 'ríe', 'rie', 'carcajada', 'giggles', 'laughs', 'chuckles'}
+SFX_GIGGLE_TAGS = {'risita', 'ríe', 'rie', 'giggles', 'chuckles'}
 SFX_SIGH_TAGS = {'suspira', 'sighs'}
-SFX_GASP_TAGS = {'sorprendida', 'asustada', 'surprised', 'scared'}
+SFX_GASP_TAGS = {'sorprendida', 'surprised'}
 SFX_PANT_TAGS = {'jadea', 'jadeo', 'jadeando', 'agitada', 'panting', 'gasps'}
 SFX_MOAN_TAGS = {'gime', 'gemido', 'gemidos', 'suplica', 'moans', 'moaning'}
 
@@ -263,13 +281,24 @@ SFX_EXTRA_TAGS: dict[str, set[str]] = {
     'yes_multi': {'sí sí', 'si si', 'sí, sí', 'sí sí sí', 'repite sí'},
     'whimper': {'gimotea', 'gimoteo', 'se contiene', 'ahoga un gemido', 'gemido ahogado', 'whimpers'},
     'hesitate': {'duda', 'dudando', 'titubea', 'vacila', 'hesitates'},
-    'umm': {'umm', 'mmm', 'pensativa', 'hums'},
+    'umm': {'umm', 'mmm', 'hums'},
+    # Tanda 5
+    'hmph_complain': {'hmph queja', 'bufa', 'bufido', 'berrinche hmph', 'huffs indignantly'},
+    'hmph': {'hmph', 'resoplido molesto', 'gruñe', 'gruñido', 'scoffs'},
+    'hmm': {'hmm', 'pensativa', 'pensando', 'reflexiona', 'medita', 'ponders'},
+    'sob': {'solloza', 'sollozo', 'sollozando', 'gimotea llorando', 'sorbe la nariz', 'sobs', 'sniffles'},
+    'huff': {'resopla', 'resoplido', 'resopla cansada', 'jadea cansada', 'huffs', 'puffs'},
+    'laugh': {'carcajada', 'se carcajea', 'ríe fuerte', 'rie fuerte', 'risa fuerte', 'laughs', 'laughs loudly'},
+    'yawn': {'bosteza', 'bostezo', 'bostezando', 'yawns'},
+    'kiss_peck': {'besito', 'da un besito', 'beso corto', 'mua', 'pecks', 'kisses'},
+    'gulp': {'traga saliva', 'tragando saliva', 'traga', 'gulps', 'swallows'},
 }
 # Para voces sin el efecto ampliado (p. ej. valeria): usar el básico más parecido.
 SFX_FALLBACK = {
     'moan_long': 'moan', 'moan_intense': 'moan', 'ah_rising': 'moan', 'ah_shout': 'moan',
     'ah_continuous': 'moan', 'ah_pain': 'moan', 'climax': 'moan', 'whimper': 'moan',
     'pant_intense': 'pant', 'gasp_soft': 'gasp', 'gasp_strong': 'gasp', 'gasp_long': 'gasp',
+    'laugh': 'giggle', 'sob': 'sigh', 'huff': 'pant', 'hmph_complain': 'sigh', 'yawn': 'sigh',
 }
 # Interjección inicial que el efecto ya "dice": se quita del texto hablado.
 _MOANISH_RE = r'^(?:[¡!¿]*\b(?:a+h+n*|m+m+h*|h+m+n*|n+g?h+|o+h+|h+a+h*)\b[-,\s.…!¡?]*)+'
@@ -280,6 +309,15 @@ SFX_STRIP_PATTERNS = {
     'yes_multi': r'^(?:[¡!¿]*\bs[ií]+\b[,\s.…!¡?]*)+',
     'hesitate': r'^(?:[¡!¿]*\b(?:[ea]-[ea]h*|eh+|ah+)\b[-,\s.…!¡?]*)+',
     'umm': r'^(?:\b(?:u+m+|m+|e+m+|h+m+)\b[,\s.…]*)+',
+    'hmph': r'^(?:[¡!¿]*\b(?:h+m+p*h*|m+h+|p+f+|b+u+f+)\b[,\s.…!?]*)+',
+    'hmph_complain': r'^(?:[¡!¿]*\b(?:h+m+p*h*|m+h+|p+f+|b+u+f+)\b[,\s.…!?]*)+',
+    'hmm': r'^(?:[¿]*\b(?:h+m+|m+h*|e+m+)\b[,\s.…?]*)+',
+    'sob': r'^(?:\b(?:sni+f+|snf+|hic|bua+h*|ay+)\b[,\s.…]*)+',
+    'huff': r'^(?:[¡!]*\b(?:u+f+|f+u+h*|pu+f+|ha+h+)\b[,\s.…!]*)+',
+    'laugh': r'^(?:(?:[aj]*j[aei]j[aei]+|h[ae]h[ae]+)[,\s.…!?]*)+',
+    'yawn': r'^(?:\b(?:a+h*u*m+|ha+u*m+|a+h+)\b[,\s.…]*)+',
+    'kiss_peck': r'^(?:[¡!]*\b(?:mu+a+k?|mwah?|chu+)\b[,\s.…!]*)+',
+    'gulp': r'^(?:\b(?:glup|gulp|glu+p)\b[,\s.…]*)+',
 }
 SPEECH_CHARS_RE = re.compile(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]')
 
@@ -289,6 +327,37 @@ _EXTRA_INTENSE_KEYS = ('moan_long', 'moan_intense', 'ah_rising', 'ah_shout', 'ah
 INTENSE_TAGS = INTENSE_TAGS | {t for k in _EXTRA_INTENSE_KEYS for t in SFX_EXTRA_TAGS[k]}
 SURPRISED_TAGS = SURPRISED_TAGS | SFX_EXTRA_TAGS['gasp_soft'] | SFX_EXTRA_TAGS['gasp_strong'] | SFX_EXTRA_TAGS['gasp_long']
 YIELDING_TAGS = YIELDING_TAGS | SFX_EXTRA_TAGS['hesitate'] | SFX_EXTRA_TAGS['umm']
+COMPLAIN_TAGS = COMPLAIN_TAGS | SFX_EXTRA_TAGS['hmph_complain']
+ANNOYED_TAGS = ANNOYED_TAGS | SFX_EXTRA_TAGS['hmph']
+CURIOUS_TAGS = CURIOUS_TAGS | SFX_EXTRA_TAGS['hmm']
+TEARY_TAGS = TEARY_TAGS | SFX_EXTRA_TAGS['sob']
+EXERCISE_TAGS = EXERCISE_TAGS | SFX_EXTRA_TAGS['huff']
+PLAYFUL_TAGS = PLAYFUL_TAGS | SFX_EXTRA_TAGS['laugh']
+SLEEPY_TAGS = SLEEPY_TAGS | SFX_EXTRA_TAGS['yawn']
+NERVOUS_TAGS = NERVOUS_TAGS | SFX_EXTRA_TAGS['gulp']
+
+# Prioridad de voces (la primera cuyo estado exista y cuya etiqueta aparezca gana): (estado, etiquetas, temperatura)
+STATE_ROUTES: list[tuple[str, set, float]] = [
+    ('choked', CHOKED_TAGS, 0.74),
+    ('intense', INTENSE_TAGS, 0.76),
+    ('yielding', YIELDING_TAGS, 0.72),
+    ('scared_intense', SCARED_INTENSE_TAGS, 0.77),
+    ('teary', TEARY_TAGS, 0.74),
+    ('scared', SCARED_TAGS, 0.74),
+    ('complain', COMPLAIN_TAGS, 0.76),
+    ('surprised', SURPRISED_TAGS, 0.76),
+    ('shout', SHOUT_TAGS, 0.76),
+    ('annoyed', ANNOYED_TAGS, 0.74),
+    ('worried', WORRIED_TAGS, 0.73),
+    ('exercise', EXERCISE_TAGS, 0.74),
+    ('excited', EXCITED_TAGS, 0.76),
+    ('seductive', SEDUCTIVE_TAGS, 0.74),
+    ('playful', PLAYFUL_TAGS, 0.75),
+    ('curious', CURIOUS_TAGS, 0.74),
+    ('sleepy', SLEEPY_TAGS, 0.70),
+    ('firm', FIRM_TAGS, 0.72),
+    ('nervous', NERVOUS_TAGS, 0.72),
+]
 
 SPANISH_HINTS = re.compile(
     r'[áéíóúüñ¿¡]|\b(que|de|el|la|los|las|un|una|por|para|con|como|pero|más|sí|no|está|estoy|eres|tengo|quiero|hola|buenas|perdón|espera|contigo|conmigo)\b',
@@ -506,34 +575,14 @@ def select_ref_and_mode(
     use_soft = False
     temp = 0.72
 
-    if any(t in CHOKED_TAGS for t in tags) and profile.get('choked_ref'):
-        chosen_ref = profile['choked_ref']
-        chosen_text = profile.get('choked_text')
-        temp = 0.74
-    elif any(t in INTENSE_TAGS for t in tags) and profile.get('intense_ref'):
-        chosen_ref = profile['intense_ref']
-        chosen_text = profile.get('intense_text')
-        temp = 0.76
-    elif any(t in YIELDING_TAGS for t in tags) and profile.get('yielding_ref'):
-        chosen_ref = profile['yielding_ref']
-        chosen_text = profile.get('yielding_text')
-        temp = 0.72
-    elif any(t in SURPRISED_TAGS for t in tags) and profile.get('surprised_ref'):
-        chosen_ref = profile['surprised_ref']
-        chosen_text = profile.get('surprised_text')
-        temp = 0.76
-    elif any(t in SHOUT_TAGS for t in tags) and profile.get('shout_ref'):
-        chosen_ref = profile['shout_ref']
-        chosen_text = profile.get('shout_text')
-        temp = 0.76
-    elif any(t in PLAYFUL_TAGS for t in tags) and profile.get('playful_ref'):
-        chosen_ref = profile['playful_ref']
-        chosen_text = profile.get('playful_text')
-        temp = 0.75
-    elif any(t in NERVOUS_TAGS for t in tags) and profile.get('nervous_ref'):
-        chosen_ref = profile['nervous_ref']
-        chosen_text = profile.get('nervous_text')
-        temp = 0.72
+    route = next(
+        (r for r in STATE_ROUTES if profile.get(f'{r[0]}_ref') and any(t in r[1] for t in tags)),
+        None,
+    )
+    if route:
+        state, _tags, temp = route
+        chosen_ref = profile[f'{state}_ref']
+        chosen_text = profile.get(f'{state}_text')
     elif any(t in WHISPER_TAGS for t in tags):
         if profile.get('whisper_ref'):
             chosen_ref = profile['whisper_ref']
