@@ -345,6 +345,9 @@ def detect_language(text: str, default_lang: str, explicit_lang: Optional[str]) 
     return default_lang
 
 
+FX_MARK_RE = re.compile(r'\[fx:([a-z_.+]{1,40})\]')
+
+
 def split_narration_dialogue(text: str) -> list[tuple[bool, str]]:
     """Split *narration* and spoken dialogue into ordered segments."""
     raw_parts = re.split(r'(\*[^*]+\*)', text or '')
@@ -793,12 +796,21 @@ def synthesize(req: SpeechRequest):
     # Tramos (muestra inicial, final, narración?, texto) para que el plugin ponga ambiente sólo en la narración.
     seg_marks: list[dict] = []
 
-    def _mark(wav_part: np.ndarray, narr: bool, txt: str):
+    def _mark(wav_part: np.ndarray, narr: bool, txt: str, fx_points: Optional[list] = None):
         start = sum(len(c) for c in chunks) - len(wav_part)
-        seg_marks.append({'s': int(start), 'e': int(start + len(wav_part)), 'n': bool(narr), 't': (txt or '')[:600]})
+        m = {'s': int(start), 'e': int(start + len(wav_part)), 'n': bool(narr), 't': (txt or '')[:600]}
+        if fx_points:
+            m['fx'] = [{'at': int(start + off), 'k': k} for off, k in fx_points]
+        seg_marks.append(m)
 
     with _lock:
         for is_narration, seg_text in segments:
+            # Marcas [fx:...] del plugin: puntos de la narración donde se insertará un efecto de sonido.
+            fx_pieces = [(seg_text, None)]
+            if is_narration and '[fx:' in seg_text:
+                parts = FX_MARK_RE.split(seg_text)
+                fx_pieces = [(parts[i], parts[i + 1] if i + 1 < len(parts) else None) for i in range(0, len(parts), 2)]
+            seg_text = FX_MARK_RE.sub(' ', seg_text)
             cleaned_seg, tags = extract_tags(seg_text)
             sfx_key, sfx_path = (None, None) if is_narration else select_sfx(profile, tags)
             if sfx_key:
@@ -832,18 +844,23 @@ def synthesize(req: SpeechRequest):
 
             lang = detect_language(cleaned_seg, profile['language'], req.language)
             sub_parts: list[np.ndarray] = []
-            for sub_text in chunk_long_text(cleaned_seg, max_chars=220):
-                part_wav, sr = synthesize_chunk(
-                    text=sub_text,
-                    language=lang,
-                    ref_audio=ref_audio,
-                    ref_text=ref_text,
-                    xvec_only=use_xvec,
-                    temperature=temp,
-                )
-                if len(part_wav) > 0:
-                    out_sr = sr
-                    sub_parts.append(part_wav)
+            fx_points: list = []
+            for piece_text, fx_key in fx_pieces:
+                piece_clean = extract_tags(piece_text)[0] if len(fx_pieces) > 1 else cleaned_seg
+                for sub_text in chunk_long_text(piece_clean, max_chars=220):
+                    part_wav, sr = synthesize_chunk(
+                        text=sub_text,
+                        language=lang,
+                        ref_audio=ref_audio,
+                        ref_text=ref_text,
+                        xvec_only=use_xvec,
+                        temperature=temp,
+                    )
+                    if len(part_wav) > 0:
+                        out_sr = sr
+                        sub_parts.append(part_wav)
+                if fx_key:
+                    fx_points.append((sum(len(p) for p in sub_parts), fx_key))
 
             if not sub_parts:
                 continue
@@ -865,7 +882,7 @@ def synthesize(req: SpeechRequest):
                 pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
                 chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
             chunks.append(seg_wav)
-            _mark(seg_wav, is_narration, seg_text)
+            _mark(seg_wav, is_narration, seg_text, fx_points)
             prev_is_narration = is_narration
 
     if not chunks:
