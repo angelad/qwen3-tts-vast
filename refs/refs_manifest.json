@@ -61,13 +61,13 @@
     "sfx": {
       "giggle": {
         "file": "stokie-sfx-giggle.wav",
-        "dur": 2.018,
-        "rms": 0.1193
+        "dur": 1.29,
+        "rms": 0.094
       },
       "sigh": {
         "file": "stokie-sfx-sigh.wav",
-        "dur": 1.637,
-        "rms": 0.0778
+        "dur": 0.76,
+        "rms": 0.065
       },
       "gasp": {
         "file": "stokie-sfx-gasp.wav",
@@ -143,8 +143,8 @@
     "sfx": {
       "giggle": {
         "file": "valeria-sfx-giggle.wav",
-        "dur": 0.829,
-        "rms": 0.1152
+        "dur": 0.52,
+        "rms": 0.1395
       },
       "sigh": {
         "file": "valeria-sfx-sigh.wav",
