@@ -228,7 +228,8 @@ SHOUT_TAGS = {
 
 SFX_GIGGLE_TAGS = {'risita', 'ríe', 'rie', 'carcajada', 'giggles', 'laughs', 'chuckles'}
 SFX_SIGH_TAGS = {'suspira', 'sighs'}
-SFX_GASP_TAGS = {'jadea', 'jadeo', 'jadeando', 'sorprendida', 'asustada', 'gasps', 'panting', 'surprised', 'scared'}
+SFX_GASP_TAGS = {'sorprendida', 'asustada', 'surprised', 'scared'}
+SFX_PANT_TAGS = {'jadea', 'jadeo', 'jadeando', 'agitada', 'panting', 'gasps'}
 SFX_MOAN_TAGS = {'gime', 'gemido', 'gemidos', 'suplica', 'moans', 'moaning'}
 
 SPANISH_HINTS = re.compile(
@@ -486,6 +487,11 @@ def select_sfx(profile: dict, tags: list[str]) -> tuple[Optional[str], Optional[
     for tag in tags:
         if tag in SFX_GIGGLE_TAGS and sfx_map.get('giggle'):
             return 'giggle', sfx_map['giggle']
+        if tag in SFX_PANT_TAGS:
+            if sfx_map.get('pant'):
+                return 'pant', sfx_map['pant']
+            if sfx_map.get('moan'):
+                return 'moan', sfx_map['moan']
         if tag in SFX_GASP_TAGS and sfx_map.get('gasp'):
             return 'gasp', sfx_map['gasp']
         if tag in SFX_MOAN_TAGS and sfx_map.get('moan'):
@@ -715,6 +721,15 @@ def synthesize(req: SpeechRequest):
                     flags=re.IGNORECASE,
                 ).strip()
                 if stripped:
+                    cleaned_seg = stripped
+            elif sfx_key in ('moan', 'pant'):
+                stripped = re.sub(
+                    r'^(?:[¡!]*\b(?:a+h+|m+m+|h+m+|n+gh+)[,\s.…!¡]+)',
+                    '',
+                    cleaned_seg,
+                    flags=re.IGNORECASE,
+                ).strip()
+                if stripped and len(stripped) >= 4:
                     cleaned_seg = stripped
 
             ref_audio, ref_text, use_xvec, use_soft_fx, temp = select_ref_and_mode(
