@@ -346,6 +346,12 @@
         "dur": 0.62,
         "rms": 0.024,
         "source": "tanda5/37_tragar-saliva_b_recorte.wav"
+      },
+      "tsk": {
+        "file": "stokie-sfx-tsk.wav",
+        "dur": 0.27,
+        "rms": 0.2162,
+        "source": "tanda5/35_tsk_c_recorte-corto.wav"
       }
     }
   },

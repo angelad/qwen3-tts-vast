@@ -292,6 +292,7 @@ SFX_EXTRA_TAGS: dict[str, set[str]] = {
     'yawn': {'bosteza', 'bostezo', 'bostezando', 'yawns'},
     'kiss_peck': {'besito', 'da un besito', 'beso corto', 'mua', 'pecks', 'kisses'},
     'gulp': {'traga saliva', 'tragando saliva', 'traga', 'gulps', 'swallows'},
+    'tsk': {'tsk', 'chasquea la lengua', 'chasquido', 'chasquea', 'clicks tongue', 'tuts'},
 }
 # Para voces sin el efecto ampliado (p. ej. valeria): usar el básico más parecido.
 SFX_FALLBACK = {
@@ -318,6 +319,7 @@ SFX_STRIP_PATTERNS = {
     'yawn': r'^(?:\b(?:a+h*u*m+|ha+u*m+|a+h+)\b[,\s.…]*)+',
     'kiss_peck': r'^(?:[¡!]*\b(?:mu+a+k?|mwah?|chu+)\b[,\s.…!]*)+',
     'gulp': r'^(?:\b(?:glup|gulp|glu+p)\b[,\s.…]*)+',
+    'tsk': r'^(?:[¡!]*\b(?:ts+k*|tch+|ch+s+t*)\b[,\s.…!]*)+',
 }
 SPEECH_CHARS_RE = re.compile(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]')
 
@@ -328,7 +330,7 @@ INTENSE_TAGS = INTENSE_TAGS | {t for k in _EXTRA_INTENSE_KEYS for t in SFX_EXTRA
 SURPRISED_TAGS = SURPRISED_TAGS | SFX_EXTRA_TAGS['gasp_soft'] | SFX_EXTRA_TAGS['gasp_strong'] | SFX_EXTRA_TAGS['gasp_long']
 YIELDING_TAGS = YIELDING_TAGS | SFX_EXTRA_TAGS['hesitate'] | SFX_EXTRA_TAGS['umm']
 COMPLAIN_TAGS = COMPLAIN_TAGS | SFX_EXTRA_TAGS['hmph_complain']
-ANNOYED_TAGS = ANNOYED_TAGS | SFX_EXTRA_TAGS['hmph']
+ANNOYED_TAGS = ANNOYED_TAGS | SFX_EXTRA_TAGS['hmph'] | SFX_EXTRA_TAGS['tsk']
 CURIOUS_TAGS = CURIOUS_TAGS | SFX_EXTRA_TAGS['hmm']
 TEARY_TAGS = TEARY_TAGS | SFX_EXTRA_TAGS['sob']
 EXERCISE_TAGS = EXERCISE_TAGS | SFX_EXTRA_TAGS['huff']
