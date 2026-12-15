@@ -56,6 +56,20 @@
         "rms": 0.11,
         "wps": 3.38,
         "e_hi": 0.018
+      },
+      "yielding": {
+        "file": "stokie-yielding-es.wav",
+        "text": "Está bien... p-pero no me mires así, que me da mucha pena, ¿sí?",
+        "dur": 5.617,
+        "rms": 0.1675,
+        "source": "tanda2/14_VOZ-cediendo-timida-entrecortada_a.wav"
+      },
+      "choked": {
+        "file": "stokie-choked-es.wav",
+        "text": "N-no... sigue... estoy... bien... solo... no... me sueltes... todavía...",
+        "dur": 7.99,
+        "rms": 0.1278,
+        "source": "tanda3/15_VOZ-contenida-sin-aire_b.wav"
       }
     },
     "sfx": {
@@ -71,18 +85,129 @@
       },
       "gasp": {
         "file": "stokie-sfx-gasp.wav",
-        "dur": 0.909,
-        "rms": 0.1153
+        "dur": 0.515,
+        "rms": 0.1752,
+        "source": "gasp_02_gasp-a-100.wav"
       },
       "moan": {
         "file": "stokie-sfx-moan.wav",
-        "dur": 2.057,
-        "rms": 0.18
+        "dur": 2.213,
+        "rms": 0.2134,
+        "source": "moan_01_moan-b-90.wav"
       },
       "pant": {
         "file": "stokie-sfx-pant.wav",
-        "dur": 1.95,
-        "rms": 0.1687
+        "dur": 2.6,
+        "rms": 0.0639,
+        "source": "pant_01_pant-a-100.wav"
+      },
+      "moan_long": {
+        "file": "stokie-sfx-moan-long.wav",
+        "dur": 1.362,
+        "rms": 0.155,
+        "source": "tanda2/01_gemido-largo_b.wav"
+      },
+      "moan_intense": {
+        "file": "stokie-sfx-moan-intense.wav",
+        "dur": 2.221,
+        "rms": 0.1067,
+        "source": "tanda2/02_gemido-intenso-varios-ah_a-rapido.wav",
+        "files": [
+          "stokie-sfx-moan-intense.wav",
+          "stokie-sfx-moan-intense-2.wav"
+        ]
+      },
+      "ah_rising": {
+        "file": "stokie-sfx-ah-rising.wav",
+        "dur": 1.284,
+        "rms": 0.0982,
+        "source": "tanda3/03_ah-ascendente_c-lento.wav"
+      },
+      "ah_shout": {
+        "file": "stokie-sfx-ah-shout.wav",
+        "dur": 0.967,
+        "rms": 0.1594,
+        "source": "tanda4/16_ah-ascendente-gritado_b-lento.wav",
+        "files": [
+          "stokie-sfx-ah-shout.wav",
+          "stokie-sfx-ah-shout-2.wav"
+        ]
+      },
+      "ah_continuous": {
+        "file": "stokie-sfx-ah-continuous.wav",
+        "dur": 4.454,
+        "rms": 0.1197,
+        "source": "tanda4/17_ah-gritado-continuo_a.wav"
+      },
+      "ah_pain": {
+        "file": "stokie-sfx-ah-pain.wav",
+        "dur": 4.5,
+        "rms": 0.1345,
+        "source": "tanda4/17_ah-gritado-continuo_a-rapido.wav"
+      },
+      "climax": {
+        "file": "stokie-sfx-climax.wav",
+        "dur": 3.953,
+        "rms": 0.1543,
+        "source": "tanda2/10_climax_a.wav"
+      },
+      "pant_intense": {
+        "file": "stokie-sfx-pant-intense.wav",
+        "dur": 2.447,
+        "rms": 0.0785,
+        "source": "tanda2/11_jadeo-intenso_b.wav"
+      },
+      "gasp_soft": {
+        "file": "stokie-sfx-gasp-soft.wav",
+        "dur": 0.485,
+        "rms": 0.1298,
+        "source": "tanda2/04_sobresalto-suave_b.wav"
+      },
+      "gasp_strong": {
+        "file": "stokie-sfx-gasp-strong.wav",
+        "dur": 0.38,
+        "rms": 0.1834,
+        "source": "tanda3/05_sobresalto-intenso-corto_recorte-d.wav"
+      },
+      "gasp_long": {
+        "file": "stokie-sfx-gasp-long.wav",
+        "dur": 0.697,
+        "rms": 0.1567,
+        "source": "tanda3/06_sobresalto-intenso-largo_d.wav"
+      },
+      "yes": {
+        "file": "stokie-sfx-yes.wav",
+        "dur": 0.52,
+        "rms": 0.1542,
+        "source": "tanda3/07_si-uno_c-rapido.wav"
+      },
+      "yes_multi": {
+        "file": "stokie-sfx-yes-multi.wav",
+        "dur": 2.329,
+        "rms": 0.1808,
+        "source": "tanda2/08_si-varios_a.wav",
+        "files": [
+          "stokie-sfx-yes-multi.wav",
+          "stokie-sfx-yes-multi-2.wav"
+        ]
+      },
+      "whimper": {
+        "file": "stokie-sfx-whimper.wav",
+        "dur": 1.386,
+        "rms": 0.215,
+        "source": "tanda3/09_gimoteo-ngh_d.wav"
+      },
+      "hesitate": {
+        "file": "stokie-sfx-hesitate.wav",
+        "dur": 1.6,
+        "rms": 0.1633,
+        "source": "tanda2/12_duda-timida-eh_a.wav"
+      },
+      "umm": {
+        "file": "stokie-sfx-umm.wav",
+        "dur": 1.084,
+        "rms": 0.2712,
+        "source": "tanda2/13_umm-timido_a.wav"
       }
     }
   },
