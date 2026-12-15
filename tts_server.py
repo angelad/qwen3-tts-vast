@@ -1,5 +1,6 @@
 import inspect
 import io
+import json
 import os
 import re
 import subprocess
@@ -21,75 +22,34 @@ from faster_qwen3_tts import FasterQwen3TTS
 MODEL_ID = os.environ.get('QWEN_TTS_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REF_DIR = os.path.join(BASE_DIR, 'refs')
+MANIFEST_PATH = os.path.join(REF_DIR, 'refs_manifest.json')
 DEFAULT_SR = 24000
 
 VOICE_PROFILES = {
-    # Synthetic OpenRouter Seed voices (clean transcripts available for ICL + xvec)
     'stokie': {
         'language': 'Spanish',
         'ref': os.path.join(REF_DIR, 'stokie-es.wav'),
-        'ref_text': 'Acércate un poco más, que aquí hace algo de frío. Me encanta cuando nos quedamos hablando así, tranquilos, sin prisa por nada ni nadie alrededor.',
-        'whisper_ref': os.path.join(REF_DIR, 'stokie-whisper-es.wav'),
-        'whisper_text': 'No hagas ruido... quédate aquí conmigo un momento. Me gusta sentirte tan cerca cuando todo está en silencio... no te vayas todavía.',
-        'intense_ref': os.path.join(REF_DIR, 'stokie-intense-es.wav'),
-        'intense_text': '¡Espera, no tan rápido! Siento que el corazón se me va a salir del pecho... por favor, no me sueltes ahora, dime otra vez eso al oído.',
-        'playful_ref': os.path.join(REF_DIR, 'stokie-playful-es.wav'),
-        'playful_text': '¡Ay, claro que no me vas a ganar tan fácil! Qué terco eres cuando te lo propones... ven acá, vamos a ver quién aguanta más sin reírse.',
-        'shout_ref': os.path.join(REF_DIR, 'stokie-shout-es.wav'),
-        'shout_text': '¡Oye, detente ahora mismo! ¡Ah, qué susto me diste! ¡No te atrevas a dar un paso más, te lo advierto!',
     },
     'stokie-es': {
         'language': 'Spanish',
         'ref': os.path.join(REF_DIR, 'stokie-es.wav'),
-        'ref_text': 'Acércate un poco más, que aquí hace algo de frío. Me encanta cuando nos quedamos hablando así, tranquilos, sin prisa por nada ni nadie alrededor.',
-        'whisper_ref': os.path.join(REF_DIR, 'stokie-whisper-es.wav'),
-        'whisper_text': 'No hagas ruido... quédate aquí conmigo un momento. Me gusta sentirte tan cerca cuando todo está en silencio... no te vayas todavía.',
-        'intense_ref': os.path.join(REF_DIR, 'stokie-intense-es.wav'),
-        'intense_text': '¡Espera, no tan rápido! Siento que el corazón se me va a salir del pecho... por favor, no me sueltes ahora, dime otra vez eso al oído.',
-        'playful_ref': os.path.join(REF_DIR, 'stokie-playful-es.wav'),
-        'playful_text': '¡Ay, claro que no me vas a ganar tan fácil! Qué terco eres cuando te lo propones... ven acá, vamos a ver quién aguanta más sin reírse.',
-        'shout_ref': os.path.join(REF_DIR, 'stokie-shout-es.wav'),
-        'shout_text': '¡Oye, detente ahora mismo! ¡Ah, qué susto me diste! ¡No te atrevas a dar un paso más, te lo advierto!',
     },
     'stokie-whisper': {
         'language': 'Spanish',
         'ref': os.path.join(REF_DIR, 'stokie-whisper-es.wav'),
-        'ref_text': 'No hagas ruido... quédate aquí conmigo un momento. Me gusta sentirte tan cerca cuando todo está en silencio... no te vayas todavía.',
         'default_whisper': True,
-    },
-    'stokie-intense': {
-        'language': 'Spanish',
-        'ref': os.path.join(REF_DIR, 'stokie-intense-es.wav'),
-        'ref_text': '¡Espera, no tan rápido! Siento que el corazón se me va a salir del pecho... por favor, no me sueltes ahora, dime otra vez eso al oído.',
-    },
-    'stokie-playful': {
-        'language': 'Spanish',
-        'ref': os.path.join(REF_DIR, 'stokie-playful-es.wav'),
-        'ref_text': '¡Ay, claro que no me vas a ganar tan fácil! Qué terco eres cuando te lo propones... ven acá, vamos a ver quién aguanta más sin reírse.',
-    },
-    'stokie-shout': {
-        'language': 'Spanish',
-        'ref': os.path.join(REF_DIR, 'stokie-shout-es.wav'),
-        'ref_text': '¡Oye, detente ahora mismo! ¡Ah, qué susto me diste! ¡No te atrevas a dar un paso más, te lo advierto!',
     },
     'valeria': {
         'language': 'Spanish',
         'ref': os.path.join(REF_DIR, 'valeria-es.wav'),
-        'ref_text': 'Hola, qué bueno que llegaste por fin. Siéntate conmigo un ratito, te preparé algo caliente para que descanses y me cuentes cómo estuvo todo hoy.',
-        'whisper_ref': os.path.join(REF_DIR, 'valeria-whisper-es.wav'),
-        'whisper_text': 'Shh... habla bajito, no queremos despertar a nadie. Ven más cerca, déjame decirte algo al oído antes de que amanezca.',
     },
     'valeria-es': {
         'language': 'Spanish',
         'ref': os.path.join(REF_DIR, 'valeria-es.wav'),
-        'ref_text': 'Hola, qué bueno que llegaste por fin. Siéntate conmigo un ratito, te preparé algo caliente para que descanses y me cuentes cómo estuvo todo hoy.',
-        'whisper_ref': os.path.join(REF_DIR, 'valeria-whisper-es.wav'),
-        'whisper_text': 'Shh... habla bajito, no queremos despertar a nadie. Ven más cerca, déjame decirte algo al oído antes de que amanezca.',
     },
     'valeria-whisper': {
         'language': 'Spanish',
         'ref': os.path.join(REF_DIR, 'valeria-whisper-es.wav'),
-        'ref_text': 'Shh... habla bajito, no queremos despertar a nadie. Ven más cerca, déjame decirte algo al oído antes de que amanezca.',
         'default_whisper': True,
     },
 
@@ -195,6 +155,45 @@ VOICE_PROFILES = {
     },
 }
 
+
+def load_refs_manifest():
+    if not os.path.exists(MANIFEST_PATH):
+        return
+    with open(MANIFEST_PATH, 'r', encoding='utf-8') as f:
+        manifest = json.load(f)
+
+    for base_name, info in manifest.items():
+        clips = info.get('clips', {})
+        sfx_map = {k: os.path.join(REF_DIR, v['file']) for k, v in info.get('sfx', {}).items() if v.get('file')}
+        enriched = {'language': 'Spanish', 'sfx': sfx_map}
+
+        normal = clips.get('normal')
+        if normal:
+            enriched['ref'] = os.path.join(REF_DIR, normal['file'])
+            enriched['ref_text'] = normal['text']
+
+        for state in ('whisper', 'playful', 'nervous', 'intense', 'surprised', 'shout'):
+            clip = clips.get(state)
+            if clip:
+                enriched[f'{state}_ref'] = os.path.join(REF_DIR, clip['file'])
+                enriched[f'{state}_text'] = clip['text']
+
+        for alias in (base_name, f'{base_name}-es'):
+            VOICE_PROFILES.setdefault(alias, {}).update(enriched)
+
+        if 'whisper' in clips:
+            w = clips['whisper']
+            VOICE_PROFILES[f'{base_name}-whisper'] = {
+                'language': 'Spanish',
+                'ref': os.path.join(REF_DIR, w['file']),
+                'ref_text': w['text'],
+                'default_whisper': True,
+                'sfx': sfx_map,
+            }
+
+
+load_refs_manifest()
+
 VOICE_ALIASES = {
     'maria': 'valeria',
     'maria-narrated': 'valeria',
@@ -204,22 +203,33 @@ VOICE_ALIASES = {
 }
 
 WHISPER_TAGS = {
-    'susurro', 'susurrando', 'suave', 'tímida', 'timida', 'suspira',
-    'whispering', 'whispers', 'soft', 'sighs',
-}
-INTENSE_TAGS = {
-    'gime', 'gemido', 'gemidos', 'jadea', 'jadeo', 'jadeando', 'agitada',
-    'temblando', 'suplica', 'llorando', 'nerviosa', 'nervioso',
-    'moans', 'moaning', 'gasps', 'panting', 'trembling', 'crying', 'nervous',
+    'susurro', 'susurrando', 'suave', 'tímida', 'timida',
+    'whispering', 'whispers', 'soft',
 }
 PLAYFUL_TAGS = {
     'risita', 'ríe', 'rie', 'carcajada', 'coqueta', 'feliz', 'emocionada',
     'giggles', 'laughs', 'chuckles', 'happy', 'excited',
 }
-SHOUT_TAGS = {
-    'grita', 'grito', 'gritando', 'enojada', 'enojado', 'furiosa', 'asustada', 'sorprendida',
-    'shouting', 'screaming', 'yelling', 'angry', 'surprised',
+NERVOUS_TAGS = {
+    'nerviosa', 'nervioso', 'temblando', 'triste', 'llorando', 'suspira',
+    'nervous', 'trembling', 'sad', 'crying', 'sighs',
 }
+INTENSE_TAGS = {
+    'gime', 'gemido', 'gemidos', 'jadea', 'jadeo', 'jadeando', 'agitada', 'suplica',
+    'moans', 'moaning', 'gasps', 'panting',
+}
+SURPRISED_TAGS = {
+    'sorprendida', 'asustada', 'surprised', 'scared',
+}
+SHOUT_TAGS = {
+    'grita', 'grito', 'gritando', 'enojada', 'enojado', 'furiosa',
+    'shouting', 'screaming', 'yelling', 'angry',
+}
+
+SFX_GIGGLE_TAGS = {'risita', 'ríe', 'rie', 'carcajada', 'giggles', 'laughs', 'chuckles'}
+SFX_SIGH_TAGS = {'suspira', 'sighs'}
+SFX_GASP_TAGS = {'jadea', 'jadeo', 'jadeando', 'sorprendida', 'asustada', 'gasps', 'panting', 'surprised', 'scared'}
+SFX_MOAN_TAGS = {'gime', 'gemido', 'gemidos', 'suplica', 'moans', 'moaning'}
 
 SPANISH_HINTS = re.compile(
     r'[áéíóúüñ¿¡]|\b(que|de|el|la|los|las|un|una|por|para|con|como|pero|más|sí|no|está|estoy|eres|tengo|quiero|hola|buenas|perdón|espera|contigo|conmigo)\b',
@@ -230,6 +240,7 @@ app = FastAPI(title='Faster-Qwen3-TTS 1.7B-Base Worker')
 _lock = threading.Lock()
 _model = None
 _clone_sig_params = set()
+_sfx_cache: dict[str, tuple[np.ndarray, int]] = {}
 
 
 def get_model():
@@ -372,7 +383,6 @@ def apply_soft_thought_fx(wav: np.ndarray, sr: int = DEFAULT_SR) -> np.ndarray:
     n = len(x)
     freqs = np.fft.rfftfreq(n, 1.0 / float(sr))
     spec = np.fft.rfft(x)
-    # High-shelf starts softly at 7500 Hz so vocal clarity stays crisp
     h_shelf = 1.0 / np.sqrt(1.0 + (freqs / 7500.0) ** 2)
     h_warmth = 1.0 / np.sqrt(1.0 + (freqs / 240.0) ** 4)
     h_total = (0.72 + 0.28 * h_shelf + 0.08 * h_warmth).astype(np.float32)
@@ -413,51 +423,107 @@ def select_ref_and_mode(
     primary_ref = profile['ref']
     primary_text = profile.get('ref_text')
 
-    # Narration always keeps the character's main voice in xvec_only for crisp consistency + soft FX
+    # Narration always keeps the character's main voice in xvec_only + soft FX
     if is_narration:
-        return primary_ref, None, True, True, 0.72
+        return primary_ref, None, True, True, 0.70
 
     if profile.get('default_whisper'):
         w_text = profile.get('ref_text')
         use_xvec = (mode == 'xvec') or not w_text
-        return primary_ref, (None if use_xvec else w_text), use_xvec, True, 0.72
+        return primary_ref, (None if use_xvec else w_text), use_xvec, True, 0.70
 
     if mode == 'xvec':
         use_soft = any(t in WHISPER_TAGS for t in tags)
-        return primary_ref, None, True, use_soft, (0.72 if use_soft else 0.80)
+        return primary_ref, None, True, use_soft, (0.70 if use_soft else 0.72)
 
-    # Emotional reference routing (ICL when ref + transcript exist; fallback cleanly to primary xvec)
+    # 7-state emotional routing (verified clean ICL clips; neutral dialogue uses xvec_only)
     chosen_ref = primary_ref
     chosen_text = primary_text
     use_soft = False
-    temp = 0.80
+    temp = 0.72
 
     if any(t in INTENSE_TAGS for t in tags) and profile.get('intense_ref'):
         chosen_ref = profile['intense_ref']
         chosen_text = profile.get('intense_text')
-        temp = 0.86
+        temp = 0.76
+    elif any(t in SURPRISED_TAGS for t in tags) and profile.get('surprised_ref'):
+        chosen_ref = profile['surprised_ref']
+        chosen_text = profile.get('surprised_text')
+        temp = 0.76
+    elif any(t in SHOUT_TAGS for t in tags) and profile.get('shout_ref'):
+        chosen_ref = profile['shout_ref']
+        chosen_text = profile.get('shout_text')
+        temp = 0.76
+    elif any(t in PLAYFUL_TAGS for t in tags) and profile.get('playful_ref'):
+        chosen_ref = profile['playful_ref']
+        chosen_text = profile.get('playful_text')
+        temp = 0.75
+    elif any(t in NERVOUS_TAGS for t in tags) and profile.get('nervous_ref'):
+        chosen_ref = profile['nervous_ref']
+        chosen_text = profile.get('nervous_text')
+        temp = 0.72
     elif any(t in WHISPER_TAGS for t in tags):
         if profile.get('whisper_ref'):
             chosen_ref = profile['whisper_ref']
             chosen_text = profile.get('whisper_text')
         use_soft = True
-        temp = 0.72
-    elif any(t in PLAYFUL_TAGS for t in tags) and profile.get('playful_ref'):
-        chosen_ref = profile['playful_ref']
-        chosen_text = profile.get('playful_text')
-        temp = 0.84
-    elif any(t in SHOUT_TAGS for t in tags) and profile.get('shout_ref'):
-        chosen_ref = profile['shout_ref']
-        chosen_text = profile.get('shout_text')
-        temp = 0.86
+        temp = 0.70
     else:
-        # Neutral dialogue in 'auto': xvec_only is cleanest and fastest; 'icl' forces transcript when available
+        # Neutral dialogue in 'auto': xvec_only is cleanest and fastest; 'icl' forces transcript
         if mode == 'icl' and primary_text:
-            return primary_ref, primary_text, False, False, 0.80
-        return primary_ref, None, True, False, 0.80
+            return primary_ref, primary_text, False, False, 0.72
+        return primary_ref, None, True, False, 0.72
 
     use_xvec = not chosen_text
     return chosen_ref, (None if use_xvec else chosen_text), use_xvec, use_soft, temp
+
+
+def select_sfx_path(profile: dict, tags: list[str]) -> Optional[str]:
+    sfx_map = profile.get('sfx') or {}
+    if not sfx_map or not tags:
+        return None
+    for tag in tags:
+        if tag in SFX_GIGGLE_TAGS and sfx_map.get('giggle'):
+            return sfx_map['giggle']
+        if tag in SFX_GASP_TAGS and sfx_map.get('gasp'):
+            return sfx_map['gasp']
+        if tag in SFX_MOAN_TAGS and sfx_map.get('moan'):
+            return sfx_map['moan']
+        if tag in SFX_SIGH_TAGS and sfx_map.get('sigh'):
+            return sfx_map['sigh']
+    return None
+
+
+def load_and_scale_sfx(sfx_path: str, target_rms: float, target_sr: int) -> Optional[np.ndarray]:
+    if not sfx_path or not os.path.exists(sfx_path):
+        return None
+    cached = _sfx_cache.get(sfx_path)
+    if cached is None:
+        wav, sr = sf.read(sfx_path, dtype='float32', always_2d=False)
+        if wav.ndim > 1:
+            wav = np.mean(wav, axis=1)
+        wav = wav.astype(np.float32)
+        _sfx_cache[sfx_path] = (wav, int(sr))
+    else:
+        wav, sr = cached
+
+    if len(wav) == 0:
+        return None
+    if sr != target_sr:
+        n_out = int(round(len(wav) * float(target_sr) / float(sr)))
+        x_old = np.linspace(0.0, 1.0, num=len(wav), endpoint=False)
+        x_new = np.linspace(0.0, 1.0, num=max(1, n_out), endpoint=False)
+        wav = np.interp(x_new, x_old, wav).astype(np.float32)
+    else:
+        wav = wav.copy()
+
+    wav = wav - float(np.mean(wav))
+    rms = float(np.sqrt(np.mean(wav * wav)))
+    if rms > 1e-6:
+        desired_rms = max(0.03, target_rms * 0.85)
+        gain = min(desired_rms / rms, 0.82 / max(float(np.max(np.abs(wav))), 1e-6))
+        wav = wav * gain
+    return _fade_edges(wav, target_sr, ms=15.0)
 
 
 def _to_numpy_wav(out) -> tuple[np.ndarray, int]:
@@ -503,11 +569,17 @@ def synthesize_chunk(
     if 'temperature' in _clone_sig_params:
         kwargs['temperature'] = float(temperature)
     if 'top_p' in _clone_sig_params:
-        kwargs['top_p'] = 0.90
+        kwargs['top_p'] = 0.88
     if 'repetition_penalty' in _clone_sig_params:
-        kwargs['repetition_penalty'] = 1.08
+        kwargs['repetition_penalty'] = 1.10
     elif 'repeat_penalty' in _clone_sig_params:
-        kwargs['repeat_penalty'] = 1.08
+        kwargs['repeat_penalty'] = 1.10
+
+    max_tok = min(360, max(64, int(len(text) * 2.2) + 28))
+    if 'max_new_tokens' in _clone_sig_params:
+        kwargs['max_new_tokens'] = max_tok
+    elif 'max_tokens' in _clone_sig_params:
+        kwargs['max_tokens'] = max_tok
 
     out = model.generate_voice_clone(**kwargs)
     return _to_numpy_wav(out)
@@ -571,7 +643,7 @@ def warmup():
                 ref_audio=stokie['ref'],
                 ref_text=None,
                 xvec_only=True,
-                temperature=0.78,
+                temperature=0.72,
             )
             wav2, sr2 = synthesize_chunk(
                 text='Espera.',
@@ -579,7 +651,7 @@ def warmup():
                 ref_audio=stokie['intense_ref'],
                 ref_text=stokie['intense_text'],
                 xvec_only=False,
-                temperature=0.84,
+                temperature=0.76,
             )
             if len(wav1) == 0 or len(wav2) == 0:
                 raise RuntimeError('Warmup synthesis returned empty audio')
@@ -658,6 +730,15 @@ def synthesize(req: SpeechRequest):
                 seg_wav = apply_soft_thought_fx(seg_wav, out_sr)
             else:
                 seg_wav = normalize_dialogue_audio(seg_wav, out_sr)
+
+            if not is_narration:
+                sfx_path = select_sfx_path(profile, tags)
+                if sfx_path:
+                    seg_rms = float(np.sqrt(np.mean(seg_wav * seg_wav))) if len(seg_wav) else 0.105
+                    sfx_wav = load_and_scale_sfx(sfx_path, seg_rms, out_sr)
+                    if sfx_wav is not None and len(sfx_wav) > 0:
+                        breath_gap = np.zeros(int(out_sr * 0.07), dtype=np.float32)
+                        seg_wav = np.concatenate([sfx_wav, breath_gap, seg_wav])
 
             if chunks:
                 pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
