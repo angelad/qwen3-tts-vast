@@ -1,6 +1,9 @@
+import inspect
 import io
 import os
 import re
+import subprocess
+import tempfile
 import threading
 from typing import Optional
 
@@ -11,292 +14,656 @@ import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel
-from qwen_tts import Qwen3TTSModel
+from faster_qwen3_tts import FasterQwen3TTS
 
-MODEL_ID = os.environ.get('QWEN_TTS_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')
-
-SHIRO_ES_INSTRUCT = (
-    'Voz estrictamente femenina de mujer joven mexicana de 22 años, tono dulce, ligero y agudo, '
-    'cálida, cariñosa, expresiva y con respiración suave natural, hablando en español nativo de México con pronunciación clara.'
-)
-SHIRO_WHISPER_ES_INSTRUCT = (
-    'Exactamente la misma voz femenina joven mexicana de 22 años, timbre femenino ligero y agudo, '
-    'hablando en un susurro muy suave e íntimo cerca del micrófono como pensamientos internos en español nativo de México, '
-    'nunca voz grave ni masculina.'
-)
-ORPHIE_ES_INSTRUCT = (
-    'Voz estrictamente femenina de mujer joven latinoamericana de 21 años, tono dulce, brillante y agudo, '
-    'tierna, algo tímida y expresiva, hablando en español latinoamericano nativo.'
-)
-ORPHIE_WHISPER_ES_INSTRUCT = (
-    'Exactamente la misma voz femenina joven latinoamericana de 21 años, timbre femenino ligero y agudo, '
-    'susurro suave e íntimo cerca del micrófono en español latinoamericano nativo, nunca voz grave ni masculina.'
-)
-NARRATOR_ES_INSTRUCT = (
-    'Voz masculina adulta cálida, serena y suave de narrador mexicano, pronunciación clara en español nativo de México.'
-)
-SHIRO_EN_INSTRUCT = (
-    'Strictly young 22-year-old woman, light feminine higher-pitched sweet voice, '
-    'warm, slightly shy, affectionate and expressive with natural soft breathing, '
-    'natural American English accent, never deep or masculine.'
-)
-SHIRO_WHISPER_EN_INSTRUCT = (
-    'Exact same young 22-year-old woman voice as Shiro, light feminine higher-pitched timbre, '
-    'very soft close-to-mic whispered inner thoughts, gentle, intimate and hushed in natural American English, '
-    'never deep or masculine.'
-)
+MODEL_ID = os.environ.get('QWEN_TTS_MODEL', 'Qwen/Qwen3-TTS-12Hz-1.7B-Base')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+REF_DIR = os.path.join(BASE_DIR, 'refs')
+DEFAULT_SR = 24000
 
 VOICE_PROFILES = {
-    'shiro': {'language': 'Spanish', 'instruct': SHIRO_ES_INSTRUCT},
-    'shiro-es': {'language': 'Spanish', 'instruct': SHIRO_ES_INSTRUCT},
-    'shiro-whisper': {'language': 'Spanish', 'instruct': SHIRO_WHISPER_ES_INSTRUCT},
-    'whisper': {'language': 'Spanish', 'instruct': SHIRO_WHISPER_ES_INSTRUCT},
-    'orphie': {'language': 'Spanish', 'instruct': ORPHIE_ES_INSTRUCT},
-    'orphie-es': {'language': 'Spanish', 'instruct': ORPHIE_ES_INSTRUCT},
-    'orphie-whisper': {'language': 'Spanish', 'instruct': ORPHIE_WHISPER_ES_INSTRUCT},
-    'narrator': {'language': 'Spanish', 'instruct': NARRATOR_ES_INSTRUCT},
-    'narrator-es': {'language': 'Spanish', 'instruct': NARRATOR_ES_INSTRUCT},
-    'shiro-en': {'language': 'English', 'instruct': SHIRO_EN_INSTRUCT},
-    'shiro-whisper-en': {'language': 'English', 'instruct': SHIRO_WHISPER_EN_INSTRUCT},
+    # Synthetic OpenRouter Seed voices (clean transcripts available for ICL + xvec)
+    'stokie': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'stokie-es.wav'),
+        'ref_text': 'Acércate un poco más, que aquí hace algo de frío. Me encanta cuando nos quedamos hablando así, tranquilos, sin prisa por nada ni nadie alrededor.',
+        'whisper_ref': os.path.join(REF_DIR, 'stokie-whisper-es.wav'),
+        'whisper_text': 'No hagas ruido... quédate aquí conmigo un momento. Me gusta sentirte tan cerca cuando todo está en silencio... no te vayas todavía.',
+        'intense_ref': os.path.join(REF_DIR, 'stokie-intense-es.wav'),
+        'intense_text': '¡Espera, no tan rápido! Siento que el corazón se me va a salir del pecho... por favor, no me sueltes ahora, dime otra vez eso al oído.',
+        'playful_ref': os.path.join(REF_DIR, 'stokie-playful-es.wav'),
+        'playful_text': '¡Ay, claro que no me vas a ganar tan fácil! Qué terco eres cuando te lo propones... ven acá, vamos a ver quién aguanta más sin reírse.',
+        'shout_ref': os.path.join(REF_DIR, 'stokie-shout-es.wav'),
+        'shout_text': '¡Oye, detente ahora mismo! ¡Ah, qué susto me diste! ¡No te atrevas a dar un paso más, te lo advierto!',
+    },
+    'stokie-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'stokie-es.wav'),
+        'ref_text': 'Acércate un poco más, que aquí hace algo de frío. Me encanta cuando nos quedamos hablando así, tranquilos, sin prisa por nada ni nadie alrededor.',
+        'whisper_ref': os.path.join(REF_DIR, 'stokie-whisper-es.wav'),
+        'whisper_text': 'No hagas ruido... quédate aquí conmigo un momento. Me gusta sentirte tan cerca cuando todo está en silencio... no te vayas todavía.',
+        'intense_ref': os.path.join(REF_DIR, 'stokie-intense-es.wav'),
+        'intense_text': '¡Espera, no tan rápido! Siento que el corazón se me va a salir del pecho... por favor, no me sueltes ahora, dime otra vez eso al oído.',
+        'playful_ref': os.path.join(REF_DIR, 'stokie-playful-es.wav'),
+        'playful_text': '¡Ay, claro que no me vas a ganar tan fácil! Qué terco eres cuando te lo propones... ven acá, vamos a ver quién aguanta más sin reírse.',
+        'shout_ref': os.path.join(REF_DIR, 'stokie-shout-es.wav'),
+        'shout_text': '¡Oye, detente ahora mismo! ¡Ah, qué susto me diste! ¡No te atrevas a dar un paso más, te lo advierto!',
+    },
+    'stokie-whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'stokie-whisper-es.wav'),
+        'ref_text': 'No hagas ruido... quédate aquí conmigo un momento. Me gusta sentirte tan cerca cuando todo está en silencio... no te vayas todavía.',
+        'default_whisper': True,
+    },
+    'stokie-intense': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'stokie-intense-es.wav'),
+        'ref_text': '¡Espera, no tan rápido! Siento que el corazón se me va a salir del pecho... por favor, no me sueltes ahora, dime otra vez eso al oído.',
+    },
+    'stokie-playful': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'stokie-playful-es.wav'),
+        'ref_text': '¡Ay, claro que no me vas a ganar tan fácil! Qué terco eres cuando te lo propones... ven acá, vamos a ver quién aguanta más sin reírse.',
+    },
+    'stokie-shout': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'stokie-shout-es.wav'),
+        'ref_text': '¡Oye, detente ahora mismo! ¡Ah, qué susto me diste! ¡No te atrevas a dar un paso más, te lo advierto!',
+    },
+    'valeria': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'valeria-es.wav'),
+        'ref_text': 'Hola, qué bueno que llegaste por fin. Siéntate conmigo un ratito, te preparé algo caliente para que descanses y me cuentes cómo estuvo todo hoy.',
+        'whisper_ref': os.path.join(REF_DIR, 'valeria-whisper-es.wav'),
+        'whisper_text': 'Shh... habla bajito, no queremos despertar a nadie. Ven más cerca, déjame decirte algo al oído antes de que amanezca.',
+    },
+    'valeria-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'valeria-es.wav'),
+        'ref_text': 'Hola, qué bueno que llegaste por fin. Siéntate conmigo un ratito, te preparé algo caliente para que descanses y me cuentes cómo estuvo todo hoy.',
+        'whisper_ref': os.path.join(REF_DIR, 'valeria-whisper-es.wav'),
+        'whisper_text': 'Shh... habla bajito, no queremos despertar a nadie. Ven más cerca, déjame decirte algo al oído antes de que amanezca.',
+    },
+    'valeria-whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'valeria-whisper-es.wav'),
+        'ref_text': 'Shh... habla bajito, no queremos despertar a nadie. Ven más cerca, déjame decirte algo al oído antes de que amanezca.',
+        'default_whisper': True,
+    },
+
+    # Human reference voices (private testing, xvec_only=True)
+    'shiro': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'shiro-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'shiro-whisper-es.wav'),
+    },
+    'shiro-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'shiro-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'shiro-whisper-es.wav'),
+    },
+    'shiro-whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'shiro-whisper-es.wav'),
+        'default_whisper': True,
+    },
+    'whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'shiro-whisper-es.wav'),
+        'default_whisper': True,
+    },
+    'orphie': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'orphie-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'orphie-whisper-es.wav'),
+    },
+    'orphie-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'orphie-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'orphie-whisper-es.wav'),
+    },
+    'orphie-whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'orphie-whisper-es.wav'),
+        'default_whisper': True,
+    },
+    'luna': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'luna-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'luna-whisper-es.wav'),
+    },
+    'luna-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'luna-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'luna-whisper-es.wav'),
+    },
+    'luna-whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'luna-whisper-es.wav'),
+        'default_whisper': True,
+    },
+    'sofia': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'sofia-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'sofia-whisper-es.wav'),
+    },
+    'sofia-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'sofia-es.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'sofia-whisper-es.wav'),
+    },
+    'sofia-whisper': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'sofia-whisper-es.wav'),
+        'default_whisper': True,
+    },
+    'narrator': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'narrator-es.wav'),
+    },
+    'narrator-es': {
+        'language': 'Spanish',
+        'ref': os.path.join(REF_DIR, 'narrator-es.wav'),
+    },
+
+    # English voices
+    'shiro-en': {
+        'language': 'English',
+        'ref': os.path.join(REF_DIR, 'shiro-en.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'shiro-whisper-en.wav'),
+    },
+    'shiro-whisper-en': {
+        'language': 'English',
+        'ref': os.path.join(REF_DIR, 'shiro-whisper-en.wav'),
+        'default_whisper': True,
+    },
+    'orphie-en': {
+        'language': 'English',
+        'ref': os.path.join(REF_DIR, 'orphie-en.wav'),
+        'whisper_ref': os.path.join(REF_DIR, 'orphie-whisper-en.wav'),
+    },
+    'orphie-whisper-en': {
+        'language': 'English',
+        'ref': os.path.join(REF_DIR, 'orphie-whisper-en.wav'),
+        'default_whisper': True,
+    },
+    'narrator-en': {
+        'language': 'English',
+        'ref': os.path.join(REF_DIR, 'narrator-en.wav'),
+    },
 }
 
-WHISPER_PAIR = {
-    'shiro': 'shiro-whisper',
-    'shiro-es': 'shiro-whisper',
-    'orphie': 'orphie-whisper',
-    'orphie-es': 'orphie-whisper',
-    'shiro-en': 'shiro-whisper-en',
+VOICE_ALIASES = {
+    'maria': 'valeria',
+    'maria-narrated': 'valeria',
+    'giulia': 'stokie',
+    'javi': 'narrator',
+    'sergio': 'narrator',
 }
 
-EMOTION_MAP_ES = {
-    # Spanish tags
-    'susurro': 'susurrando suave e íntimamente cerca del micrófono',
-    'susurrando': 'susurrando suave e íntimamente cerca del micrófono',
-    'suave': 'hablando con voz suave y tierna',
-    'nerviosa': 'hablando con nerviosismo y ligera duda',
-    'nervioso': 'hablando con nerviosismo y ligera duda',
-    'suspira': 'con un suspiro cálido y audible',
-    'jadea': 'con un suave jadeo de sorpresa o emoción',
-    'risita': 'con una risita ligera y juguetona',
-    'ríe': 'riendo con calidez mientras habla',
-    'rie': 'riendo con calidez mientras habla',
-    'carcajada': 'con una risa cálida y espontánea',
-    'feliz': 'con tono alegre y sonriente',
-    'emocionada': 'hablando con entusiasmo y energía',
-    'sorprendida': 'sonando genuinamente sorprendida',
-    'triste': 'hablando suave con tierna tristeza',
-    'temblando': 'con la voz temblando ligeramente de emoción',
-    'sarcástica': 'hablando con sarcasmo suave y juguetón',
-    'sarcastica': 'hablando con sarcasmo suave y juguetón',
-    'llorando': 'con la voz entrecortada por emoción suave',
-    'coqueta': 'hablando con tono coqueto, dulce y juguetón',
-    'tímida': 'hablando con dulzura y ligera timidez',
-    'timida': 'hablando con dulzura y ligera timidez',
-    'agitada': 'hablando ligeramente agitada y con respiración entrecortada',
-    # Legacy English tags mapped cleanly to Spanish
-    'whispering': 'susurrando suave e íntimamente cerca del micrófono',
-    'whispers': 'susurrando suavemente',
-    'soft': 'hablando con voz suave y tierna',
-    'nervous': 'hablando con nerviosismo y ligera duda',
-    'sighs': 'con un suspiro cálido y audible',
-    'gasps': 'con un suave jadeo de sorpresa o emoción',
-    'giggles': 'con una risita ligera y juguetona',
-    'laughs': 'riendo con calidez mientras habla',
-    'chuckles': 'con una risa suave por lo bajo',
-    'happy': 'con tono alegre y sonriente',
-    'excited': 'hablando con entusiasmo y energía',
-    'surprised': 'sonando genuinamente sorprendida',
-    'sad': 'hablando suave con tierna tristeza',
-    'trembling': 'con la voz temblando ligeramente de emoción',
-    'sarcastic': 'hablando con sarcasmo suave y juguetón',
-    'crying': 'con la voz entrecortada por emoción suave',
+WHISPER_TAGS = {
+    'susurro', 'susurrando', 'suave', 'tímida', 'timida', 'suspira',
+    'whispering', 'whispers', 'soft', 'sighs',
+}
+INTENSE_TAGS = {
+    'gime', 'gemido', 'gemidos', 'jadea', 'jadeo', 'jadeando', 'agitada',
+    'temblando', 'suplica', 'llorando', 'nerviosa', 'nervioso',
+    'moans', 'moaning', 'gasps', 'panting', 'trembling', 'crying', 'nervous',
+}
+PLAYFUL_TAGS = {
+    'risita', 'ríe', 'rie', 'carcajada', 'coqueta', 'feliz', 'emocionada',
+    'giggles', 'laughs', 'chuckles', 'happy', 'excited',
+}
+SHOUT_TAGS = {
+    'grita', 'grito', 'gritando', 'enojada', 'enojado', 'furiosa', 'asustada', 'sorprendida',
+    'shouting', 'screaming', 'yelling', 'angry', 'surprised',
 }
 
-EMOTION_MAP_EN = {
-    'whispering': 'whispering softly and intimately close to the mic',
-    'whispers': 'whispering softly',
-    'soft': 'speaking softly and tenderly',
-    'nervous': 'speaking nervously with slight hesitation',
-    'sighs': 'with a gentle audible sigh and warm breath',
-    'gasps': 'with a sudden soft gasp of surprise or emotion',
-    'giggles': 'with a light, playful giggle',
-    'laughs': 'laughing warmly while speaking',
-    'chuckles': 'with a soft chuckle',
-    'happy': 'with a cheerful, smiling tone',
-    'excited': 'speaking excitedly with bright energy',
-    'surprised': 'sounding genuinely surprised',
-    'sad': 'speaking softly with tender sadness',
-    'trembling': 'voice trembling slightly with deep emotion',
-    'sarcastic': 'speaking with dry, playful sarcasm',
-    'crying': 'voice choked with soft emotion',
-}
+SPANISH_HINTS = re.compile(
+    r'[áéíóúüñ¿¡]|\b(que|de|el|la|los|las|un|una|por|para|con|como|pero|más|sí|no|está|estoy|eres|tengo|quiero|hola|buenas|perdón|espera|contigo|conmigo)\b',
+    re.IGNORECASE,
+)
 
-app = FastAPI(title='Qwen3-TTS VoiceDesign Worker')
+app = FastAPI(title='Faster-Qwen3-TTS 1.7B-Base Worker')
 _lock = threading.Lock()
 _model = None
+_clone_sig_params = set()
 
 
 def get_model():
-    global _model
+    global _model, _clone_sig_params
     if _model is None:
-        dtype = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else torch.float16
-        device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
-        _model = Qwen3TTSModel.from_pretrained(
-            MODEL_ID,
-            device_map=device,
-            dtype=dtype,
-            attn_implementation='sdpa',
-        )
+        has_cuda = torch.cuda.is_available()
+        device = 'cuda:0' if has_cuda else 'cpu'
+        if has_cuda and torch.cuda.is_bf16_supported():
+            dtype = torch.bfloat16
+        elif has_cuda:
+            dtype = torch.float16
+        else:
+            dtype = torch.float32
+
+        fp_sig = set(inspect.signature(FasterQwen3TTS.from_pretrained).parameters.keys())
+        fp_kwargs = {}
+        if 'device' in fp_sig:
+            fp_kwargs['device'] = device
+        elif 'device_map' in fp_sig:
+            fp_kwargs['device_map'] = device
+        if 'dtype' in fp_sig:
+            fp_kwargs['dtype'] = dtype
+        elif 'torch_dtype' in fp_sig:
+            fp_kwargs['torch_dtype'] = dtype
+        if 'backend' in fp_sig and has_cuda:
+            fp_kwargs['backend'] = 'torch'
+
+        _model = FasterQwen3TTS.from_pretrained(MODEL_ID, **fp_kwargs)
+        _clone_sig_params = set(inspect.signature(_model.generate_voice_clone).parameters.keys())
+        print(f'Loaded {MODEL_ID} on {device} ({dtype}), clone_params={sorted(_clone_sig_params)}', flush=True)
     return _model
 
 
-def resolve_language(explicit_lang: Optional[str], profile_lang: str) -> str:
+def detect_language(text: str, default_lang: str, explicit_lang: Optional[str]) -> str:
     if explicit_lang:
-        norm = explicit_lang.strip().lower()
-        if norm in ('spanish', 'es', 'español', 'espanol'):
+        low = explicit_lang.strip().lower()
+        if low in ('spanish', 'es', 'español'):
             return 'Spanish'
-        if norm in ('english', 'en', 'inglés', 'ingles'):
+        if low in ('english', 'en', 'inglés'):
             return 'English'
-    return profile_lang or 'Spanish'
-
-
-def extract_emotion_cues(text: str, lang: str) -> tuple[str, list[str]]:
-    cues: list[str] = []
-    emotion_map = EMOTION_MAP_ES if lang == 'Spanish' else EMOTION_MAP_EN
-
-    def _repl(match):
-        tag = match.group(1).strip().lower()
-        if tag in emotion_map:
-            cues.append(emotion_map[tag])
-        elif tag:
-            cues.append(tag)
-        return ''
-
-    cleaned = re.sub(r'\[([^\]]{1,40})\]', _repl, text or '')
-    cleaned = re.sub(r'\s+', ' ', cleaned).strip()
-    return cleaned, cues
+    if SPANISH_HINTS.search(text or ''):
+        return 'Spanish'
+    return default_lang
 
 
 def split_narration_dialogue(text: str) -> list[tuple[bool, str]]:
-    """Split *whispered narration* and spoken dialogue into ordered segments."""
+    """Split *narration* and spoken dialogue into ordered segments."""
     raw_parts = re.split(r'(\*[^*]+\*)', text or '')
     segments: list[tuple[bool, str]] = []
     for part in raw_parts:
         s = part.strip()
         if not s:
             continue
-        is_whisper = s.startswith('*') and s.endswith('*') and len(s) >= 2
-        if is_whisper:
+        is_narration = s.startswith('*') and s.endswith('*') and len(s) >= 2
+        if is_narration:
             s = s[1:-1].strip()
         else:
             s = s.strip('"\u201c\u201d\u00ab\u00bb').strip()
         s = re.sub(r'\*+', '', s).strip()
         if not s or not re.search(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]', s):
             continue
-        if segments and segments[-1][0] == is_whisper:
-            segments[-1] = (is_whisper, f'{segments[-1][1]} {s}')
+        if segments and segments[-1][0] == is_narration:
+            segments[-1] = (is_narration, f'{segments[-1][1]} {s}')
         else:
-            segments.append((is_whisper, s))
-    if len(segments) > 4:
-        head = segments[:3]
-        tail_is_whisper = segments[3][0]
-        tail_text = ' '.join(seg[1] for seg in segments[3:])
-        head.append((tail_is_whisper, tail_text))
+            segments.append((is_narration, s))
+    if len(segments) > 8:
+        head = segments[:7]
+        tail_is_narration = segments[7][0]
+        tail_text = ' '.join(seg[1] for seg in segments[7:])
+        head.append((tail_is_narration, tail_text))
         segments = head
     return segments
 
 
+def extract_tags(text: str) -> tuple[str, list[str]]:
+    tags: list[str] = []
+
+    def _repl(match):
+        tag = match.group(1).strip().lower()
+        if tag:
+            tags.append(tag)
+        return ''
+
+    cleaned = re.sub(r'\[([^\]]{1,40})\]', _repl, text or '')
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip()
+    return cleaned, tags
+
+
+def chunk_long_text(text: str, max_chars: int = 220) -> list[str]:
+    text = re.sub(r'\s+', ' ', text or '').strip()
+    if len(text) <= max_chars:
+        return [text] if text else []
+    sentences = re.split(r'(?<=[.!?…])\s+', text)
+    chunks: list[str] = []
+    cur = ''
+    for sent in sentences:
+        sent = sent.strip()
+        if not sent:
+            continue
+        if len(sent) > max_chars:
+            if cur:
+                chunks.append(cur)
+                cur = ''
+            words = sent.split(' ')
+            sub = ''
+            for w in words:
+                if len(sub) + len(w) + 1 > max_chars and sub:
+                    chunks.append(sub)
+                    sub = w
+                else:
+                    sub = f'{sub} {w}'.strip()
+            if sub:
+                chunks.append(sub)
+        elif len(cur) + len(sent) + 1 > max_chars and cur:
+            chunks.append(cur)
+            cur = sent
+        else:
+            cur = f'{cur} {sent}'.strip()
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _fade_edges(wav: np.ndarray, sr: int = DEFAULT_SR, ms: float = 10.0) -> np.ndarray:
+    n = min(int(sr * ms / 1000.0), len(wav) // 4)
+    if n <= 1:
+        return wav
+    out = wav.copy()
+    ramp = np.linspace(0.0, 1.0, n, dtype=np.float32)
+    out[:n] *= ramp
+    out[-n:] *= ramp[::-1]
+    return out
+
+
+def apply_soft_thought_fx(wav: np.ndarray, sr: int = DEFAULT_SR) -> np.ndarray:
+    """Gentle close-mic warmth for *narration* without muting presence (>4kHz preserved)."""
+    if len(wav) == 0:
+        return wav.astype(np.float32)
+    x = wav.astype(np.float32) - float(np.mean(wav))
+    n = len(x)
+    freqs = np.fft.rfftfreq(n, 1.0 / float(sr))
+    spec = np.fft.rfft(x)
+    # High-shelf starts softly at 7500 Hz so vocal clarity stays crisp
+    h_shelf = 1.0 / np.sqrt(1.0 + (freqs / 7500.0) ** 2)
+    h_warmth = 1.0 / np.sqrt(1.0 + (freqs / 240.0) ** 4)
+    h_total = (0.72 + 0.28 * h_shelf + 0.08 * h_warmth).astype(np.float32)
+    y = np.fft.irfft(spec * h_total, n=n).astype(np.float32)
+    y = y - float(np.mean(y))
+    rms = float(np.sqrt(np.mean(y * y)))
+    if rms > 1e-6:
+        gain = min(0.068 / rms, 0.72 / max(float(np.max(np.abs(y))), 1e-6))
+        y = y * gain
+    peak = float(np.max(np.abs(y)))
+    if peak > 0.72:
+        y = y * (0.72 / peak)
+    return _fade_edges(y, sr, ms=10.0)
+
+
+def normalize_dialogue_audio(wav: np.ndarray, sr: int = DEFAULT_SR) -> np.ndarray:
+    if len(wav) == 0:
+        return wav.astype(np.float32)
+    y = wav.astype(np.float32) - float(np.mean(wav))
+    rms = float(np.sqrt(np.mean(y * y)))
+    if rms > 1e-6:
+        gain = min(0.105 / rms, 0.92 / max(float(np.max(np.abs(y))), 1e-6))
+        y = y * gain
+    peak = float(np.max(np.abs(y)))
+    if peak > 0.92:
+        y = y * (0.92 / peak)
+    return _fade_edges(y, sr, ms=10.0)
+
+
+def select_ref_and_mode(
+    profile: dict,
+    is_narration: bool,
+    tags: list[str],
+    clone_mode: str,
+) -> tuple[str, Optional[str], bool, bool, float]:
+    """Return (ref_audio, ref_text, use_xvec_only, use_soft_fx, temperature)."""
+    mode = (clone_mode or 'auto').strip().lower()
+    primary_ref = profile['ref']
+    primary_text = profile.get('ref_text')
+
+    # Narration always keeps the character's main voice in xvec_only for crisp consistency + soft FX
+    if is_narration:
+        return primary_ref, None, True, True, 0.72
+
+    if profile.get('default_whisper'):
+        w_text = profile.get('ref_text')
+        use_xvec = (mode == 'xvec') or not w_text
+        return primary_ref, (None if use_xvec else w_text), use_xvec, True, 0.72
+
+    if mode == 'xvec':
+        use_soft = any(t in WHISPER_TAGS for t in tags)
+        return primary_ref, None, True, use_soft, (0.72 if use_soft else 0.80)
+
+    # Emotional reference routing (ICL when ref + transcript exist; fallback cleanly to primary xvec)
+    chosen_ref = primary_ref
+    chosen_text = primary_text
+    use_soft = False
+    temp = 0.80
+
+    if any(t in INTENSE_TAGS for t in tags) and profile.get('intense_ref'):
+        chosen_ref = profile['intense_ref']
+        chosen_text = profile.get('intense_text')
+        temp = 0.86
+    elif any(t in WHISPER_TAGS for t in tags):
+        if profile.get('whisper_ref'):
+            chosen_ref = profile['whisper_ref']
+            chosen_text = profile.get('whisper_text')
+        use_soft = True
+        temp = 0.72
+    elif any(t in PLAYFUL_TAGS for t in tags) and profile.get('playful_ref'):
+        chosen_ref = profile['playful_ref']
+        chosen_text = profile.get('playful_text')
+        temp = 0.84
+    elif any(t in SHOUT_TAGS for t in tags) and profile.get('shout_ref'):
+        chosen_ref = profile['shout_ref']
+        chosen_text = profile.get('shout_text')
+        temp = 0.86
+    else:
+        # Neutral dialogue in 'auto': xvec_only is cleanest and fastest; 'icl' forces transcript when available
+        if mode == 'icl' and primary_text:
+            return primary_ref, primary_text, False, False, 0.80
+        return primary_ref, None, True, False, 0.80
+
+    use_xvec = not chosen_text
+    return chosen_ref, (None if use_xvec else chosen_text), use_xvec, use_soft, temp
+
+
+def _to_numpy_wav(out) -> tuple[np.ndarray, int]:
+    sr = DEFAULT_SR
+    audio = out
+    if isinstance(out, tuple) and len(out) == 2:
+        audio, sr_val = out
+        if sr_val:
+            sr = int(sr_val)
+    if isinstance(audio, (list, tuple)):
+        if not audio:
+            return np.zeros(0, dtype=np.float32), sr
+        audio = audio[0]
+    if torch.is_tensor(audio):
+        audio = audio.detach().cpu().float().numpy()
+    else:
+        audio = np.asarray(audio, dtype=np.float32)
+    if audio.ndim > 1:
+        audio = np.mean(audio, axis=-1 if audio.shape[-1] <= 4 else 0)
+    return np.squeeze(audio).astype(np.float32), sr
+
+
+def synthesize_chunk(
+    text: str,
+    language: str,
+    ref_audio: str,
+    ref_text: Optional[str],
+    xvec_only: bool,
+    temperature: float,
+) -> tuple[np.ndarray, int]:
+    model = get_model()
+    kwargs = {
+        'text': text,
+        'language': language,
+        'ref_audio': ref_audio,
+    }
+    if 'ref_text' in _clone_sig_params:
+        kwargs['ref_text'] = '' if (xvec_only or not ref_text) else ref_text
+    if 'xvec_only' in _clone_sig_params:
+        kwargs['xvec_only'] = bool(xvec_only)
+    elif 'x_vector_only_mode' in _clone_sig_params:
+        kwargs['x_vector_only_mode'] = bool(xvec_only)
+    if 'temperature' in _clone_sig_params:
+        kwargs['temperature'] = float(temperature)
+    if 'top_p' in _clone_sig_params:
+        kwargs['top_p'] = 0.90
+    if 'repetition_penalty' in _clone_sig_params:
+        kwargs['repetition_penalty'] = 1.08
+    elif 'repeat_penalty' in _clone_sig_params:
+        kwargs['repeat_penalty'] = 1.08
+
+    out = model.generate_voice_clone(**kwargs)
+    return _to_numpy_wav(out)
+
+
+def encode_audio(wav: np.ndarray, sr: int, fmt: str) -> tuple[bytes, str]:
+    target_fmt = (fmt or 'wav').strip().lower()
+    buf = io.BytesIO()
+    sf.write(buf, wav, sr, subtype='PCM_16', format='WAV')
+    wav_bytes = buf.getvalue()
+    if target_fmt != 'ogg':
+        return wav_bytes, 'audio/wav'
+
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f_in:
+        f_in.write(wav_bytes)
+        in_path = f_in.name
+    out_path = in_path[:-4] + '.ogg'
+    try:
+        subprocess.run(
+            ['ffmpeg', '-y', '-i', in_path, '-c:a', 'libopus', '-b:a', '48k', '-vbr', 'on', out_path],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        with open(out_path, 'rb') as f_out:
+            return f_out.read(), 'audio/ogg'
+    finally:
+        for p in (in_path, out_path):
+            try:
+                if os.path.exists(p):
+                    os.unlink(p)
+            except OSError:
+                pass
+
+
 class SpeechRequest(BaseModel):
     input: str
-    voice: str = 'shiro'
-    instructions: Optional[str] = None
+    voice: str = 'stokie'
     language: Optional[str] = None
+    clone_mode: Optional[str] = 'auto'
     speed: Optional[float] = 1.0
     response_format: Optional[str] = 'wav'
 
 
 @app.on_event('startup')
 def warmup():
-    get_model()
-    print('Qwen3-TTS ready', flush=True)
+    with _lock:
+        model = get_model()
+        if hasattr(model, 'warmup'):
+            try:
+                model.warmup(prefill_len=100)
+                print('CUDA graph prefill warmup complete', flush=True)
+            except Exception as exc:
+                print(f'model.warmup skipped: {exc}', flush=True)
+
+        stokie = VOICE_PROFILES['stokie']
+        wav1, sr1 = synthesize_chunk(
+            text='Hola.',
+            language='Spanish',
+            ref_audio=stokie['ref'],
+            ref_text=None,
+            xvec_only=True,
+            temperature=0.78,
+        )
+        wav2, sr2 = synthesize_chunk(
+            text='Espera.',
+            language='Spanish',
+            ref_audio=stokie['intense_ref'],
+            ref_text=stokie['intense_text'],
+            xvec_only=False,
+            temperature=0.84,
+        )
+        if len(wav1) == 0 or len(wav2) == 0:
+            raise RuntimeError('Warmup synthesis returned empty audio')
+        print(f'Qwen3-TTS ready (model={MODEL_ID}, xvec_samples={len(wav1)}@{sr1}, icl_samples={len(wav2)}@{sr2})', flush=True)
 
 
 @app.get('/health')
 def health():
-    return {'ok': True, 'model': MODEL_ID, 'profiles': list(VOICE_PROFILES.keys())}
-
-
-def _build_instruct(profile_instruct: str, req_instructions: Optional[str], cues: list[str], lang: str) -> str:
-    parts = [profile_instruct]
-    if req_instructions:
-        parts.append(req_instructions.strip())
-    if cues:
-        prefix = 'Estilo al hablar: ' if lang == 'Spanish' else 'Delivery style: '
-        parts.append(prefix + ', '.join(dict.fromkeys(cues)) + '.')
-    return ' '.join(parts)
+    return {
+        'ok': True,
+        'model': MODEL_ID,
+        'engine': 'faster-qwen3-tts-1.7b-base',
+        'voices': sorted(VOICE_PROFILES.keys()),
+    }
 
 
 @app.post('/v1/audio/speech')
 def synthesize(req: SpeechRequest):
-    voice_key = (req.voice or 'shiro').strip().lower()
-    if voice_key not in VOICE_PROFILES:
-        voice_key = 'shiro'
+    voice_key = (req.voice or 'stokie').strip().lower()
+    voice_key = VOICE_ALIASES.get(voice_key, voice_key)
+    profile = VOICE_PROFILES.get(voice_key) or VOICE_PROFILES['stokie']
+    if not os.path.exists(profile['ref']):
+        raise HTTPException(status_code=500, detail=f"Missing reference audio: {profile['ref']}")
 
-    whisper_key = WHISPER_PAIR.get(voice_key)
     raw_input = req.input or ''
-
-    if whisper_key and '*' in raw_input:
+    if '*' in raw_input:
         segments = split_narration_dialogue(raw_input)
     else:
-        segments = []
+        segments = [(False, raw_input.strip('"\u201c\u201d\u00ab\u00bb').strip())]
 
-    if segments:
-        chunks = []
-        out_sr = 24000
-        with _lock, torch.inference_mode():
-            model = get_model()
-            for is_whisper, seg_text in segments:
-                seg_profile_key = whisper_key if is_whisper else voice_key
-                seg_profile = VOICE_PROFILES[seg_profile_key]
-                lang = resolve_language(req.language, seg_profile['language'])
-                cleaned_seg, cues = extract_emotion_cues(seg_text, lang)
-                if not cleaned_seg:
-                    continue
-                instruct = _build_instruct(seg_profile['instruct'], req.instructions, cues, lang)
-                wavs, sr = model.generate_voice_design(
-                    text=cleaned_seg,
-                    language=lang,
-                    instruct=instruct,
-                    max_new_tokens=1024,
-                )
-                out_sr = sr
-                if chunks:
-                    chunks.append(np.zeros(int(sr * 0.22), dtype=np.float32))
-                chunks.append(np.asarray(wavs[0], dtype=np.float32))
+    chunks: list[np.ndarray] = []
+    out_sr = DEFAULT_SR
+    prev_is_narration: Optional[bool] = None
 
-        if not chunks:
-            raise HTTPException(status_code=400, detail='Empty input text')
-        final_wav = chunks[0] if len(chunks) == 1 else np.concatenate(chunks)
-    else:
-        profile = VOICE_PROFILES[voice_key]
-        lang = resolve_language(req.language, profile['language'])
-        cleaned_text, cues = extract_emotion_cues(raw_input, lang)
-        if not cleaned_text:
-            raise HTTPException(status_code=400, detail='Empty input text')
-        instruct = _build_instruct(profile['instruct'], req.instructions, cues, lang)
-        with _lock, torch.inference_mode():
-            model = get_model()
-            wavs, out_sr = model.generate_voice_design(
-                text=cleaned_text,
-                language=lang,
-                instruct=instruct,
-                max_new_tokens=1024,
+    with _lock:
+        for is_narration, seg_text in segments:
+            cleaned_seg, tags = extract_tags(seg_text)
+            if not cleaned_seg:
+                continue
+
+            ref_audio, ref_text, use_xvec, use_soft_fx, temp = select_ref_and_mode(
+                profile=profile,
+                is_narration=is_narration,
+                tags=tags,
+                clone_mode=req.clone_mode or 'auto',
             )
-        final_wav = wavs[0]
+            if not os.path.exists(ref_audio):
+                ref_audio = profile['ref']
+                ref_text = None
+                use_xvec = True
 
-    buf = io.BytesIO()
-    sf.write(buf, final_wav, out_sr, format='WAV')
-    return Response(content=buf.getvalue(), media_type='audio/wav')
+            lang = detect_language(cleaned_seg, profile['language'], req.language)
+            sub_parts: list[np.ndarray] = []
+            for sub_text in chunk_long_text(cleaned_seg, max_chars=220):
+                part_wav, sr = synthesize_chunk(
+                    text=sub_text,
+                    language=lang,
+                    ref_audio=ref_audio,
+                    ref_text=ref_text,
+                    xvec_only=use_xvec,
+                    temperature=temp,
+                )
+                if len(part_wav) > 0:
+                    out_sr = sr
+                    sub_parts.append(part_wav)
+
+            if not sub_parts:
+                continue
+
+            seg_wav = sub_parts[0] if len(sub_parts) == 1 else np.concatenate(sub_parts)
+            if use_soft_fx:
+                seg_wav = apply_soft_thought_fx(seg_wav, out_sr)
+            else:
+                seg_wav = normalize_dialogue_audio(seg_wav, out_sr)
+
+            if chunks:
+                pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
+                chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
+            chunks.append(seg_wav)
+            prev_is_narration = is_narration
+
+    if not chunks:
+        raise HTTPException(status_code=400, detail='Empty audio synthesis')
+
+    final_wav = chunks[0] if len(chunks) == 1 else np.concatenate(chunks)
+    payload_bytes, media_type = encode_audio(final_wav, out_sr, req.response_format or 'wav')
+    return Response(content=payload_bytes, media_type=media_type)
 
 
 if __name__ == '__main__':

@@ -10,15 +10,15 @@ from vastai import (
 
 def benchmark_payload_generator():
     return {
-        'input': '[suave] Hola, esta es una prueba rápida de voz.',
-        'voice': 'shiro',
+        'input': 'Hola, esta es una prueba rápida de voz.',
+        'voice': 'stokie',
         'response_format': 'wav',
     }
 
 
 speech_handler = HandlerConfig(
     route='/v1/audio/speech',
-    allow_parallel_requests=True,
+    allow_parallel_requests=False,
     max_queue_time=120.0,
     workload_calculator=lambda payload: min(50.0, max(10.0, float(len(str(payload.get('input', '')))) / 20.0)),
     benchmark_config=BenchmarkConfig(

@@ -8,9 +8,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     WORKER_PORT=3000 \
     USE_SSL=false \
     REPORT_ADDR=https://run.vast.ai \
-    MODEL_LOG_FILE=/opt/workspace/model.log
+    MODEL_LOG_FILE=/opt/workspace/model.log \
+    QWEN_TTS_MODEL=Qwen/Qwen3-TTS-12Hz-1.7B-Base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
     libsndfile1 \
     sox \
     libsox-fmt-all \
@@ -19,21 +21,27 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir -U \
-    qwen-tts \
+    faster-qwen3-tts \
     soundfile \
+    numpy \
     fastapi \
     uvicorn \
     vastai \
-    pydantic
+    pydantic \
+    huggingface-hub
 
-ARG PRELOAD_MODEL=0
+RUN python -c "import inspect, torch; from faster_qwen3_tts import FasterQwen3TTS; print('FasterQwen3TTS OK', torch.__version__, inspect.signature(FasterQwen3TTS.from_pretrained), inspect.signature(FasterQwen3TTS.generate_voice_clone))"
+
+ARG PRELOAD_MODEL=1
 RUN mkdir -p /opt/vast-tts /opt/workspace/hf_cache && \
     if [ "$PRELOAD_MODEL" = "1" ]; then \
-        python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')"; \
+        python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base'); snapshot_download('Qwen/Qwen3-TTS-Tokenizer-12Hz'); print('Preload OK')" && \
+        du -sh /opt/workspace/hf_cache; \
     fi
 
 WORKDIR /opt/vast-tts
 COPY tts_server.py worker.py start.sh /opt/vast-tts/
+COPY refs /opt/vast-tts/refs
 RUN sed -i 's/\r$//' /opt/vast-tts/start.sh && chmod +x /opt/vast-tts/start.sh
 
 EXPOSE 3000 8000
