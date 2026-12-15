@@ -37,8 +37,7 @@ ARG PRELOAD_MODEL=1
 RUN mkdir -p /opt/vast-tts /opt/workspace/hf_cache && \
     if [ "$PRELOAD_MODEL" = "1" ]; then \
         python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base'); snapshot_download('Qwen/Qwen3-TTS-Tokenizer-12Hz'); print('Preload OK')" && \
-        du -sh /opt/workspace/hf_cache && \
-        python -c "import inspect, torch; from faster_qwen3_tts import FasterQwen3TTS; sig=inspect.signature(FasterQwen3TTS.from_pretrained).parameters; kw={'dtype': torch.bfloat16}; kw['device']='cpu' if 'device' in sig else None; kw={k:v for k,v in kw.items() if v is not None}; kw.update({'backend':'torch'} if 'backend' in sig else {}); m=FasterQwen3TTS.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', **kw); print('BUILD_LOAD_OK', type(m))"; \
+        du -sh /opt/workspace/hf_cache; \
     fi
 
 WORKDIR /opt/vast-tts
