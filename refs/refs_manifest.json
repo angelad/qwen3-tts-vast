@@ -1,0 +1,161 @@
+{
+  "stokie": {
+    "clips": {
+      "normal": {
+        "file": "stokie-es.wav",
+        "text": "Acércate un poco más y cuéntame cómo te fue hoy mientras descansamos tranquilos.",
+        "dur": 4.671,
+        "rms": 0.108,
+        "wps": 2.78,
+        "e_hi": 0.0762
+      },
+      "whisper": {
+        "file": "stokie-whisper-es.wav",
+        "text": "No hagas ruido, quédate muy cerca de mí aquí en silencio.",
+        "dur": 4.417,
+        "rms": 0.1006,
+        "wps": 2.49,
+        "e_hi": 0.2091
+      },
+      "playful": {
+        "file": "stokie-playful-es.wav",
+        "text": "Ay, claro que no me vas a ganar tan fácil, qué terco eres cuando te lo propones, ven acá.",
+        "dur": 5.841,
+        "rms": 0.0817,
+        "wps": 3.25,
+        "e_hi": 0.0475
+      },
+      "nervous": {
+        "file": "stokie-nervous-es.wav",
+        "text": "Espera un segundo, siento que el corazón me late muy rápido ahora.",
+        "dur": 3.974,
+        "rms": 0.1479,
+        "wps": 3.02,
+        "e_hi": 0.0421
+      },
+      "intense": {
+        "file": "stokie-intense-es.wav",
+        "text": "Por favor, no te detengas ahora, dime otra vez eso al oído.",
+        "dur": 4.048,
+        "rms": 0.1707,
+        "wps": 2.96,
+        "e_hi": 0.0553
+      },
+      "surprised": {
+        "file": "stokie-surprised-es.wav",
+        "text": "¿De verdad hiciste todo esto por mí sin decirme nada antes?",
+        "dur": 4.054,
+        "rms": 0.164,
+        "wps": 2.71,
+        "e_hi": 0.0304
+      },
+      "shout": {
+        "file": "stokie-shout-es.wav",
+        "text": "¡Oye, detente ahora mismo y no te atrevas a dar un paso más!",
+        "dur": 3.848,
+        "rms": 0.11,
+        "wps": 3.38,
+        "e_hi": 0.018
+      }
+    },
+    "sfx": {
+      "giggle": {
+        "file": "stokie-sfx-giggle.wav",
+        "dur": 2.018,
+        "rms": 0.1193
+      },
+      "sigh": {
+        "file": "stokie-sfx-sigh.wav",
+        "dur": 1.637,
+        "rms": 0.0778
+      },
+      "gasp": {
+        "file": "stokie-sfx-gasp.wav",
+        "dur": 0.909,
+        "rms": 0.1153
+      },
+      "moan": {
+        "file": "stokie-sfx-moan.wav",
+        "dur": 2.057,
+        "rms": 0.18
+      }
+    }
+  },
+  "valeria": {
+    "clips": {
+      "normal": {
+        "file": "valeria-es.wav",
+        "text": "Acércate un poco más y cuéntame cómo te fue hoy mientras descansamos tranquilos.",
+        "dur": 3.996,
+        "rms": 0.1242,
+        "wps": 3.25,
+        "e_hi": 0.0339
+      },
+      "whisper": {
+        "file": "valeria-whisper-es.wav",
+        "text": "No hagas ruido, quédate muy cerca de mí aquí en silencio.",
+        "dur": 2.764,
+        "rms": 0.1037,
+        "wps": 3.98,
+        "e_hi": 0.0237
+      },
+      "playful": {
+        "file": "valeria-playful-es.wav",
+        "text": "Ay, claro que no me vas a ganar tan fácil, qué terco eres cuando te lo propones, ven acá.",
+        "dur": 4.935,
+        "rms": 0.0726,
+        "wps": 3.85,
+        "e_hi": 0.0183
+      },
+      "nervous": {
+        "file": "valeria-nervous-es.wav",
+        "text": "Espera un segundo, siento que el corazón me late muy rápido ahora.",
+        "dur": 3.507,
+        "rms": 0.1148,
+        "wps": 3.42,
+        "e_hi": 0.0272
+      },
+      "intense": {
+        "file": "valeria-intense-es.wav",
+        "text": "Por favor, no te detengas ahora, dime otra vez eso al oído.",
+        "dur": 3.081,
+        "rms": 0.1314,
+        "wps": 3.89,
+        "e_hi": 0.0208
+      },
+      "surprised": {
+        "file": "valeria-surprised-es.wav",
+        "text": "¿De verdad hiciste todo esto por mí sin decirme nada antes?",
+        "dur": 3.144,
+        "rms": 0.1244,
+        "wps": 3.5,
+        "e_hi": 0.0211
+      },
+      "shout": {
+        "file": "valeria-shout-es.wav",
+        "text": "¡Oye, detente ahora mismo y no te atrevas a dar un paso más!",
+        "dur": 3.146,
+        "rms": 0.1332,
+        "wps": 4.13,
+        "e_hi": 0.0212
+      }
+    },
+    "sfx": {
+      "giggle": {
+        "file": "valeria-sfx-giggle.wav",
+        "dur": 0.829,
+        "rms": 0.1152
+      },
+      "sigh": {
+        "file": "valeria-sfx-sigh.wav",
+        "dur": 1.357,
+        "rms": 0.101
+      },
+      "moan": {
+        "file": "valeria-sfx-moan.wav",
+        "dur": 2.1,
+        "rms": 0.095
+      }
+    }
+  }
+}
