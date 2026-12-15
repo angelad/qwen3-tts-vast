@@ -790,6 +790,12 @@ def synthesize(req: SpeechRequest):
     chunks: list[np.ndarray] = []
     out_sr = DEFAULT_SR
     prev_is_narration: Optional[bool] = None
+    # Tramos (muestra inicial, final, narración?, texto) para que el plugin ponga ambiente sólo en la narración.
+    seg_marks: list[dict] = []
+
+    def _mark(wav_part: np.ndarray, narr: bool, txt: str):
+        start = sum(len(c) for c in chunks) - len(wav_part)
+        seg_marks.append({'s': int(start), 'e': int(start + len(wav_part)), 'n': bool(narr), 't': (txt or '')[:600]})
 
     with _lock:
         for is_narration, seg_text in segments:
@@ -809,6 +815,7 @@ def synthesize(req: SpeechRequest):
                     pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
                     chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
                 chunks.append(sfx_only)
+                _mark(sfx_only, is_narration, seg_text)
                 prev_is_narration = is_narration
                 continue
 
@@ -858,6 +865,7 @@ def synthesize(req: SpeechRequest):
                 pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
                 chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
             chunks.append(seg_wav)
+            _mark(seg_wav, is_narration, seg_text)
             prev_is_narration = is_narration
 
     if not chunks:
@@ -865,7 +873,25 @@ def synthesize(req: SpeechRequest):
 
     final_wav = chunks[0] if len(chunks) == 1 else np.concatenate(chunks)
     payload_bytes, media_type = encode_audio(final_wav, out_sr, req.response_format or 'wav')
+    if media_type == 'audio/wav':
+        payload_bytes = append_segments_chunk(payload_bytes, seg_marks, out_sr)
     return Response(content=payload_bytes, media_type=media_type)
+
+
+def append_segments_chunk(wav_bytes: bytes, marks: list, sr: int) -> bytes:
+    """Añade al WAV un chunk RIFF 'tseg' con JSON de los tramos. Los reproductores lo ignoran."""
+    try:
+        import json as _json
+        import struct
+        body = _json.dumps({'sr': sr, 'segs': marks}, ensure_ascii=False).encode('utf-8')
+        if len(body) % 2:
+            body += b' '
+        out = bytearray(wav_bytes) + b'tseg' + struct.pack('<I', len(body)) + body
+        struct.pack_into('<I', out, 4, len(out) - 8)
+        return bytes(out)
+    except Exception as exc:
+        print(f'tseg chunk skipped: {exc}', flush=True)
+        return wav_bytes
 
 
 if __name__ == '__main__':
