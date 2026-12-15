@@ -2,6 +2,7 @@ import inspect
 import io
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -164,7 +165,11 @@ def load_refs_manifest():
 
     for base_name, info in manifest.items():
         clips = info.get('clips', {})
-        sfx_map = {k: os.path.join(REF_DIR, v['file']) for k, v in info.get('sfx', {}).items() if v.get('file')}
+        # Cada efecto puede tener varias variantes ("files"); el worker elige una al azar.
+        sfx_map = {
+            k: [os.path.join(REF_DIR, f) for f in (v.get('files') or [v['file']])]
+            for k, v in info.get('sfx', {}).items() if v.get('file')
+        }
         enriched = {'language': 'Spanish', 'sfx': sfx_map}
 
         normal = clips.get('normal')
@@ -172,7 +177,7 @@ def load_refs_manifest():
             enriched['ref'] = os.path.join(REF_DIR, normal['file'])
             enriched['ref_text'] = normal['text']
 
-        for state in ('whisper', 'playful', 'nervous', 'intense', 'surprised', 'shout'):
+        for state in ('whisper', 'playful', 'nervous', 'intense', 'surprised', 'shout', 'yielding', 'choked'):
             clip = clips.get(state)
             if clip:
                 enriched[f'{state}_ref'] = os.path.join(REF_DIR, clip['file'])
@@ -226,11 +231,64 @@ SHOUT_TAGS = {
     'shouting', 'screaming', 'yelling', 'angry',
 }
 
+YIELDING_TAGS = {
+    'cediendo', 'cede', 'apenada', 'avergonzada', 'entrecortada', 'tímida y nerviosa', 'timida y nerviosa',
+    'yielding', 'embarrassed',
+}
+CHOKED_TAGS = {
+    'sin aire', 'ahogada', 'asfixiada', 'atragantada', 'contenida', 'estrangulada', 'sin aliento',
+    'choked', 'choking', 'breathless',
+}
+
 SFX_GIGGLE_TAGS = {'risita', 'ríe', 'rie', 'carcajada', 'giggles', 'laughs', 'chuckles'}
 SFX_SIGH_TAGS = {'suspira', 'sighs'}
 SFX_GASP_TAGS = {'sorprendida', 'asustada', 'surprised', 'scared'}
 SFX_PANT_TAGS = {'jadea', 'jadeo', 'jadeando', 'agitada', 'panting', 'gasps'}
 SFX_MOAN_TAGS = {'gime', 'gemido', 'gemidos', 'suplica', 'moans', 'moaning'}
+
+# Efectos ampliados (clave del manifest -> etiquetas). Se comprueban antes que los básicos.
+SFX_EXTRA_TAGS: dict[str, set[str]] = {
+    'moan_long': {'gemido largo', 'gime largo', 'long moan'},
+    'moan_intense': {'gime fuerte', 'gemido intenso', 'gemidos intensos', 'gime intensamente', 'moans loudly'},
+    'ah_rising': {'ah ascendente', 'gemido ascendente'},
+    'ah_shout': {'grita de placer', 'grito de placer', 'gemido gritado', 'cries out'},
+    'ah_continuous': {'gime sin parar', 'gemidos continuos', 'gime sin control', 'moaning nonstop'},
+    'ah_pain': {'gime de dolor', 'gemido de dolor', 'gemido adolorido', 'adolorida', 'quejido'},
+    'climax': {'orgasmo', 'clímax', 'climax', 'llega al orgasmo', 'se corre', 'orgasm'},
+    'pant_intense': {'jadea fuerte', 'jadeo intenso', 'jadea sin aliento', 'pants hard'},
+    'gasp_soft': {'sobresalto leve', 'sobresalto suave', 'soft gasp'},
+    'gasp_strong': {'sobresalto', 'se sobresalta', 'sharp gasp'},
+    'gasp_long': {'sobresalto largo', 'long gasp'},
+    'yes': {'sí', 'si', 'dice sí'},
+    'yes_multi': {'sí sí', 'si si', 'sí, sí', 'sí sí sí', 'repite sí'},
+    'whimper': {'gimotea', 'gimoteo', 'se contiene', 'ahoga un gemido', 'gemido ahogado', 'whimpers'},
+    'hesitate': {'duda', 'dudando', 'titubea', 'vacila', 'hesitates'},
+    'umm': {'umm', 'mmm', 'pensativa', 'hums'},
+}
+# Para voces sin el efecto ampliado (p. ej. valeria): usar el básico más parecido.
+SFX_FALLBACK = {
+    'moan_long': 'moan', 'moan_intense': 'moan', 'ah_rising': 'moan', 'ah_shout': 'moan',
+    'ah_continuous': 'moan', 'ah_pain': 'moan', 'climax': 'moan', 'whimper': 'moan',
+    'pant_intense': 'pant', 'gasp_soft': 'gasp', 'gasp_strong': 'gasp', 'gasp_long': 'gasp',
+}
+# Interjección inicial que el efecto ya "dice": se quita del texto hablado.
+_MOANISH_RE = r'^(?:[¡!¿]*\b(?:a+h+n*|m+m+h*|h+m+n*|n+g?h+|o+h+|h+a+h*)\b[-,\s.…!¡?]*)+'
+SFX_STRIP_PATTERNS = {
+    'giggle': r'^(?:(?:j[aei]j[aei]+|h[ae]h[ae]+|k[ae]k[ae]+)[,\s.…!¡?¿]*)+',
+    'sigh': r'^(?:(?:ay+|ah+)[,\s.…!¡]*)+',
+    'yes': r'^(?:[¡!¿]*\bs[ií]+\b[,\s.…!¡?]*)+',
+    'yes_multi': r'^(?:[¡!¿]*\bs[ií]+\b[,\s.…!¡?]*)+',
+    'hesitate': r'^(?:[¡!¿]*\b(?:[ea]-[ea]h*|eh+|ah+)\b[-,\s.…!¡?]*)+',
+    'umm': r'^(?:\b(?:u+m+|m+|e+m+|h+m+)\b[,\s.…]*)+',
+}
+SPEECH_CHARS_RE = re.compile(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]')
+
+# Las etiquetas de efectos ampliados también eligen la voz con la que se dice el resto de la frase.
+_EXTRA_INTENSE_KEYS = ('moan_long', 'moan_intense', 'ah_rising', 'ah_shout', 'ah_continuous', 'ah_pain',
+                       'climax', 'pant_intense', 'whimper', 'yes', 'yes_multi')
+INTENSE_TAGS = INTENSE_TAGS | {t for k in _EXTRA_INTENSE_KEYS for t in SFX_EXTRA_TAGS[k]}
+SURPRISED_TAGS = SURPRISED_TAGS | SFX_EXTRA_TAGS['gasp_soft'] | SFX_EXTRA_TAGS['gasp_strong'] | SFX_EXTRA_TAGS['gasp_long']
+YIELDING_TAGS = YIELDING_TAGS | SFX_EXTRA_TAGS['hesitate'] | SFX_EXTRA_TAGS['umm']
 
 SPANISH_HINTS = re.compile(
     r'[áéíóúüñ¿¡]|\b(que|de|el|la|los|las|un|una|por|para|con|como|pero|más|sí|no|está|estoy|eres|tengo|quiero|hola|buenas|perdón|espera|contigo|conmigo)\b',
@@ -445,10 +503,18 @@ def select_ref_and_mode(
     use_soft = False
     temp = 0.72
 
-    if any(t in INTENSE_TAGS for t in tags) and profile.get('intense_ref'):
+    if any(t in CHOKED_TAGS for t in tags) and profile.get('choked_ref'):
+        chosen_ref = profile['choked_ref']
+        chosen_text = profile.get('choked_text')
+        temp = 0.74
+    elif any(t in INTENSE_TAGS for t in tags) and profile.get('intense_ref'):
         chosen_ref = profile['intense_ref']
         chosen_text = profile.get('intense_text')
         temp = 0.76
+    elif any(t in YIELDING_TAGS for t in tags) and profile.get('yielding_ref'):
+        chosen_ref = profile['yielding_ref']
+        chosen_text = profile.get('yielding_text')
+        temp = 0.72
     elif any(t in SURPRISED_TAGS for t in tags) and profile.get('surprised_ref'):
         chosen_ref = profile['surprised_ref']
         chosen_text = profile.get('surprised_text')
@@ -480,25 +546,53 @@ def select_ref_and_mode(
     return chosen_ref, (None if use_xvec else chosen_text), use_xvec, use_soft, temp
 
 
+def _pick_sfx(sfx_map: dict, key: str) -> Optional[str]:
+    files = sfx_map.get(key)
+    if not files:
+        return None
+    if isinstance(files, str):
+        return files
+    return random.choice(files)
+
+
 def select_sfx(profile: dict, tags: list[str]) -> tuple[Optional[str], Optional[str]]:
     sfx_map = profile.get('sfx') or {}
     if not sfx_map or not tags:
         return None, None
     for tag in tags:
+        for key, key_tags in SFX_EXTRA_TAGS.items():
+            if tag in key_tags:
+                path = _pick_sfx(sfx_map, key)
+                if path:
+                    return key, path
+                fb = SFX_FALLBACK.get(key)
+                if fb and _pick_sfx(sfx_map, fb):
+                    return fb, _pick_sfx(sfx_map, fb)
         if tag in SFX_GIGGLE_TAGS and sfx_map.get('giggle'):
-            return 'giggle', sfx_map['giggle']
+            return 'giggle', _pick_sfx(sfx_map, 'giggle')
         if tag in SFX_PANT_TAGS:
             if sfx_map.get('pant'):
-                return 'pant', sfx_map['pant']
+                return 'pant', _pick_sfx(sfx_map, 'pant')
             if sfx_map.get('moan'):
-                return 'moan', sfx_map['moan']
+                return 'moan', _pick_sfx(sfx_map, 'moan')
         if tag in SFX_GASP_TAGS and sfx_map.get('gasp'):
-            return 'gasp', sfx_map['gasp']
+            return 'gasp', _pick_sfx(sfx_map, 'gasp')
         if tag in SFX_MOAN_TAGS and sfx_map.get('moan'):
-            return 'moan', sfx_map['moan']
+            return 'moan', _pick_sfx(sfx_map, 'moan')
         if tag in SFX_SIGH_TAGS and sfx_map.get('sigh'):
-            return 'sigh', sfx_map['sigh']
+            return 'sigh', _pick_sfx(sfx_map, 'sigh')
     return None, None
+
+
+def strip_sfx_interjection(sfx_key: Optional[str], text: str) -> str:
+    """Quita la interjección inicial que el efecto ya representa. Puede devolver '' (sólo efecto)."""
+    if not sfx_key:
+        return text
+    pattern = SFX_STRIP_PATTERNS.get(sfx_key, _MOANISH_RE)
+    stripped = re.sub(pattern, '', text, flags=re.IGNORECASE).strip()
+    if not SPEECH_CHARS_RE.search(stripped):
+        return ''
+    return stripped
 
 
 def load_and_scale_sfx(sfx_path: str, target_rms: float, target_sr: int) -> Optional[np.ndarray]:
@@ -700,37 +794,23 @@ def synthesize(req: SpeechRequest):
     with _lock:
         for is_narration, seg_text in segments:
             cleaned_seg, tags = extract_tags(seg_text)
-            if not cleaned_seg:
-                continue
-
             sfx_key, sfx_path = (None, None) if is_narration else select_sfx(profile, tags)
-            if sfx_key == 'giggle':
-                stripped = re.sub(
-                    r'^(?:(?:j[aei]j[aei]+|h[ae]h[ae]+|k[ae]k[ae]+)[,\s.…!¡?¿]*)+',
-                    '',
-                    cleaned_seg,
-                    flags=re.IGNORECASE,
-                ).strip()
-                if stripped:
-                    cleaned_seg = stripped
-            elif sfx_key == 'sigh':
-                stripped = re.sub(
-                    r'^(?:(?:ay+|ah+)[,\s.…!¡]*)+',
-                    '',
-                    cleaned_seg,
-                    flags=re.IGNORECASE,
-                ).strip()
-                if stripped:
-                    cleaned_seg = stripped
-            elif sfx_key in ('moan', 'pant'):
-                stripped = re.sub(
-                    r'^(?:[¡!]*\b(?:a+h+|m+m+|h+m+|n+gh+)[,\s.…!¡]+)',
-                    '',
-                    cleaned_seg,
-                    flags=re.IGNORECASE,
-                ).strip()
-                if stripped and len(stripped) >= 4:
-                    cleaned_seg = stripped
+            if sfx_key:
+                cleaned_seg = strip_sfx_interjection(sfx_key, cleaned_seg)
+
+            # Segmento sólo con efecto (p. ej. "[orgasmo] Aaah..."): se reproduce el efecto sin voz.
+            if not SPEECH_CHARS_RE.search(cleaned_seg or ''):
+                if not sfx_path:
+                    continue
+                sfx_only = load_and_scale_sfx(sfx_path, 0.105, out_sr)
+                if sfx_only is None or len(sfx_only) == 0:
+                    continue
+                if chunks:
+                    pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
+                    chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
+                chunks.append(sfx_only)
+                prev_is_narration = is_narration
+                continue
 
             ref_audio, ref_text, use_xvec, use_soft_fx, temp = select_ref_and_mode(
                 profile=profile,
