@@ -70,6 +70,90 @@
         "dur": 7.99,
         "rms": 0.1278,
         "source": "tanda3/15_VOZ-contenida-sin-aire_b.wav"
+      },
+      "complain": {
+        "file": "stokie-complain-es.wav",
+        "text": "¡Oye, eso no es justo! ¡Siempre me haces lo mismo y luego te ríes!",
+        "dur": 4.548,
+        "rms": 0.1158,
+        "source": "tanda5/18_VOZ-queja-gritada_b.wav"
+      },
+      "annoyed": {
+        "file": "stokie-annoyed-es.wav",
+        "text": "No me hables ahorita, de verdad, que sigo bastante enojada contigo.",
+        "dur": 4.113,
+        "rms": 0.1523,
+        "source": "tanda5/19_VOZ-molesta_b.wav"
+      },
+      "worried": {
+        "file": "stokie-worried-es.wav",
+        "text": "Dime que no te pasó nada, por favor... me asustaste muchísimo.",
+        "dur": 4.384,
+        "rms": 0.1542,
+        "source": "tanda5/20_VOZ-preocupada-tambaleante_b.wav"
+      },
+      "teary": {
+        "file": "stokie-teary-es.wav",
+        "text": "No es tu culpa, de verdad... es que hoy todo me salió mal.",
+        "dur": 4.342,
+        "rms": 0.1412,
+        "source": "tanda5/21_VOZ-llorosa_b.wav"
+      },
+      "excited": {
+        "file": "stokie-excited-es.wav",
+        "text": "¡Mira, mira, ya está empezando! ¡Ven rápido, que te lo vas a perder!",
+        "dur": 3.879,
+        "rms": 0.1231,
+        "source": "tanda5/22_VOZ-emocionada_b.wav"
+      },
+      "exercise": {
+        "file": "stokie-exercise-es.wav",
+        "text": "Espera... ya casi... llegamos... solo una vuelta más... y descansamos, ¿va?",
+        "dur": 5.731,
+        "rms": 0.1077,
+        "source": "tanda5/23_VOZ-agitada-ejercicio_a.wav"
+      },
+      "curious": {
+        "file": "stokie-curious-es.wav",
+        "text": "Mmm... ¿y eso qué es? ¿De dónde lo sacaste? A ver, cuéntame bien.",
+        "dur": 5.597,
+        "rms": 0.15,
+        "source": "tanda5/24_VOZ-intrigada_a.wav"
+      },
+      "seductive": {
+        "file": "stokie-seductive-es.wav",
+        "text": "Ven aquí... quiero ver qué tan valiente eres cuando apago la luz.",
+        "dur": 4.783,
+        "rms": 0.1285,
+        "source": "tanda5/29_VOZ-seductora_b.wav"
+      },
+      "sleepy": {
+        "file": "stokie-sleepy-es.wav",
+        "text": "Estoy muy cansada... quédate así, abrazándome, hasta que me duerma.",
+        "dur": 5.722,
+        "rms": 0.0958,
+        "source": "tanda5/30_VOZ-adormilada_b.wav"
+      },
+      "scared": {
+        "file": "stokie-scared-es.wav",
+        "text": "¿Escuchaste eso? Hay alguien afuera... no abras la puerta, por favor.",
+        "dur": 4.468,
+        "rms": 0.1477,
+        "source": "tanda5/31_VOZ-asustada_a.wav"
+      },
+      "scared_intense": {
+        "file": "stokie-scared-intense-es.wav",
+        "text": "¡No, no, no! ¡Aléjate de mí! ¡Por favor, no me hagas daño!",
+        "dur": 4.555,
+        "rms": 0.1168,
+        "source": "tanda5/31_VOZ-asustada_b.wav"
+      },
+      "firm": {
+        "file": "stokie-firm-es.wav",
+        "text": "Quédate detrás de mí y no hagas nada hasta que yo te dé la orden.",
+        "dur": 3.851,
+        "rms": 0.1059,
+        "source": "tanda5/32_VOZ-firme-seria_b.wav"
       }
     },
     "sfx": {
@@ -208,6 +292,60 @@
         "dur": 1.084,
         "rms": 0.2712,
         "source": "tanda2/13_umm-timido_a.wav"
+      },
+      "hmph_complain": {
+        "file": "stokie-sfx-hmph-complain.wav",
+        "dur": 0.625,
+        "rms": 0.1307,
+        "source": "tanda5/25_hmph-molesto_a.wav"
+      },
+      "hmph": {
+        "file": "stokie-sfx-hmph.wav",
+        "dur": 0.834,
+        "rms": 0.1763,
+        "source": "tanda5/25_hmph-molesto_b.wav"
+      },
+      "hmm": {
+        "file": "stokie-sfx-hmm.wav",
+        "dur": 0.899,
+        "rms": 0.2579,
+        "source": "tanda5/26_hmm-pensativo-intrigado_b.wav"
+      },
+      "sob": {
+        "file": "stokie-sfx-sob.wav",
+        "dur": 2.2,
+        "rms": 0.046,
+        "source": "tanda5/27_sollozo_a.wav"
+      },
+      "huff": {
+        "file": "stokie-sfx-huff.wav",
+        "dur": 1.245,
+        "rms": 0.1725,
+        "source": "tanda5/28_resoplido-cansancio_a.wav"
+      },
+      "laugh": {
+        "file": "stokie-sfx-laugh.wav",
+        "dur": 1.666,
+        "rms": 0.1209,
+        "source": "tanda5/33_carcajada_a.wav"
+      },
+      "yawn": {
+        "file": "stokie-sfx-yawn.wav",
+        "dur": 2.6,
+        "rms": 0.144,
+        "source": "tanda5/34_bostezo_a.wav"
+      },
+      "kiss_peck": {
+        "file": "stokie-sfx-kiss-peck.wav",
+        "dur": 0.634,
+        "rms": 0.2042,
+        "source": "tanda5/36_besito_a.wav"
+      },
+      "gulp": {
+        "file": "stokie-sfx-gulp.wav",
+        "dur": 0.62,
+        "rms": 0.024,
+        "source": "tanda5/37_tragar-saliva_b_recorte.wav"
       }
     }
   },
