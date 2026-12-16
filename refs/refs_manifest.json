@@ -441,5 +441,1669 @@
         "rms": 0.1472
       }
     }
+  },
+  "bella": {
+    "language": "Spanish",
+    "clips": {
+      "normal": {
+        "file": "bella-normal-es.wav",
+        "text": "Acércate un poco más y cuéntame cómo te fue hoy mientras descansamos tranquilos.",
+        "dur": 5.093,
+        "rms": 0.1285,
+        "source": "sets/bella/_tomas t2"
+      },
+      "whisper": {
+        "file": "bella-whisper-es.wav",
+        "text": "No hagas ruido, quédate muy cerca de mí aquí en silencio.",
+        "dur": 4.165,
+        "rms": 0.1252,
+        "source": "sets/bella/_tomas t2"
+      },
+      "playful": {
+        "file": "bella-playful-es.wav",
+        "text": "Ay, claro que no me vas a ganar tan fácil, qué terco eres cuando te lo propones, ven acá.",
+        "dur": 5.385,
+        "rms": 0.1609,
+        "source": "sets/bella/_tomas t1"
+      },
+      "nervous": {
+        "file": "bella-nervous-es.wav",
+        "text": "Espera un segundo, siento que el corazón me late muy rápido ahora.",
+        "dur": 4.261,
+        "rms": 0.1696,
+        "source": "sets/bella/_tomas t2"
+      },
+      "intense": {
+        "file": "bella-intense-es.wav",
+        "text": "Por favor, no te detengas ahora, dime otra vez eso al oído.",
+        "dur": 4.146,
+        "rms": 0.1612,
+        "source": "sets/bella/_tomas t1"
+      },
+      "surprised": {
+        "file": "bella-surprised-es.wav",
+        "text": "¿De verdad hiciste todo esto por mí sin decirme nada antes?",
+        "dur": 3.304,
+        "rms": 0.1409,
+        "source": "sets/bella/_tomas t1"
+      },
+      "shout": {
+        "file": "bella-shout-es.wav",
+        "text": "¡Oye, detente ahora mismo y no te atrevas a dar un paso más!",
+        "dur": 4.258,
+        "rms": 0.1911,
+        "source": "sets/bella/_tomas t2"
+      },
+      "yielding": {
+        "file": "bella-yielding-es.wav",
+        "text": "Está bien... p-pero no me mires así, que me da mucha pena, ¿sí?",
+        "dur": 4.397,
+        "rms": 0.1836,
+        "source": "sets/bella/_tomas t2"
+      },
+      "choked": {
+        "file": "bella-choked-es.wav",
+        "text": "N-no... sigue... estoy... bien... solo... no... me sueltes... todavía...",
+        "dur": 7.361,
+        "rms": 0.1555,
+        "source": "sets/bella/_tomas t1"
+      },
+      "complain": {
+        "file": "bella-complain-es.wav",
+        "text": "¡Oye, eso no es justo! ¡Siempre me haces lo mismo y luego te ríes!",
+        "dur": 4.261,
+        "rms": 0.1784,
+        "source": "sets/bella/_tomas t1"
+      },
+      "annoyed": {
+        "file": "bella-annoyed-es.wav",
+        "text": "No me hables ahorita, de verdad, que sigo bastante enojada contigo.",
+        "dur": 4.071,
+        "rms": 0.1702,
+        "source": "sets/bella/_tomas t2"
+      },
+      "worried": {
+        "file": "bella-worried-es.wav",
+        "text": "Dime que no te pasó nada, por favor... me asustaste muchísimo.",
+        "dur": 4.455,
+        "rms": 0.1546,
+        "source": "sets/bella/_tomas t1"
+      },
+      "teary": {
+        "file": "bella-teary-es.wav",
+        "text": "No es tu culpa, de verdad... es que hoy todo me salió mal.",
+        "dur": 4.398,
+        "rms": 0.1666,
+        "source": "sets/bella/_tomas t2"
+      },
+      "excited": {
+        "file": "bella-excited-es.wav",
+        "text": "¡Mira, mira, ya está empezando! ¡Ven rápido, que te lo vas a perder!",
+        "dur": 4.047,
+        "rms": 0.1714,
+        "source": "sets/bella/_tomas t1"
+      },
+      "exercise": {
+        "file": "bella-exercise-es.wav",
+        "text": "Espera... ya casi... llegamos... solo una vuelta más... y descansamos, ¿va?",
+        "dur": 5.713,
+        "rms": 0.1336,
+        "source": "sets/bella/_tomas t1"
+      },
+      "curious": {
+        "file": "bella-curious-es.wav",
+        "text": "Mmm... ¿y eso qué es? ¿De dónde lo sacaste? A ver, cuéntame bien.",
+        "dur": 4.957,
+        "rms": 0.1293,
+        "source": "sets/bella/_tomas t1"
+      },
+      "seductive": {
+        "file": "bella-seductive-es.wav",
+        "text": "Ven aquí... quiero ver qué tan valiente eres cuando apago la luz.",
+        "dur": 4.612,
+        "rms": 0.1802,
+        "source": "sets/bella/_tomas t1"
+      },
+      "sleepy": {
+        "file": "bella-sleepy-es.wav",
+        "text": "Estoy muy cansada... quédate así, abrazándome, hasta que me duerma.",
+        "dur": 5.401,
+        "rms": 0.1278,
+        "source": "sets/bella/_tomas t2"
+      },
+      "scared": {
+        "file": "bella-scared-es.wav",
+        "text": "¿Escuchaste eso? Hay alguien afuera... no abras la puerta, por favor.",
+        "dur": 4.629,
+        "rms": 0.1307,
+        "source": "sets/bella/_tomas t2"
+      },
+      "scared_intense": {
+        "file": "bella-scared-intense-es.wav",
+        "text": "¡No, no, no! ¡Aléjate de mí! ¡Por favor, no me hagas daño!",
+        "dur": 4.193,
+        "rms": 0.2059,
+        "source": "sets/bella/_tomas t2"
+      },
+      "firm": {
+        "file": "bella-firm-es.wav",
+        "text": "Quédate detrás de mí y no hagas nada hasta que yo te dé la orden.",
+        "dur": 3.496,
+        "rms": 0.1877,
+        "source": "sets/bella/_tomas t1"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "bella-sfx-moan.wav",
+        "dur": 2.043,
+        "rms": 0.1951,
+        "source": "sets/bella/_tomas t2"
+      },
+      "moan_long": {
+        "file": "bella-sfx-moan-long.wav",
+        "dur": 1.4,
+        "rms": 0.1641,
+        "source": "sets/bella/_tomas t1"
+      },
+      "moan_intense": {
+        "file": "bella-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.1648,
+        "source": "sets/bella/_tomas t1"
+      },
+      "ah_rising": {
+        "file": "bella-sfx-ah-rising.wav",
+        "dur": 1.233,
+        "rms": 0.1518,
+        "source": "sets/bella/_tomas t1"
+      },
+      "ah_shout": {
+        "file": "bella-sfx-ah-shout.wav",
+        "dur": 0.922,
+        "rms": 0.198,
+        "source": "sets/bella/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "bella-sfx-ah-continuous.wav",
+        "dur": 4.5,
+        "rms": 0.2119,
+        "source": "sets/bella/_tomas t2"
+      },
+      "ah_pain": {
+        "file": "bella-sfx-ah-pain.wav",
+        "dur": 2.65,
+        "rms": 0.1645,
+        "source": "sets/bella/_tomas t1"
+      },
+      "climax": {
+        "file": "bella-sfx-climax.wav",
+        "dur": 2.39,
+        "rms": 0.199,
+        "source": "sets/bella/_tomas t2"
+      },
+      "whimper": {
+        "file": "bella-sfx-whimper.wav",
+        "dur": 0.568,
+        "rms": 0.2968,
+        "source": "sets/bella/_tomas t2"
+      }
+    }
+  },
+  "lily": {
+    "language": "Spanish",
+    "clips": {
+      "normal": {
+        "file": "lily-normal-es.wav",
+        "text": "Acércate un poco más y cuéntame cómo te fue hoy mientras descansamos tranquilos.",
+        "dur": 5.833,
+        "rms": 0.1343,
+        "source": "sets/lily/_tomas t2"
+      },
+      "whisper": {
+        "file": "lily-whisper-es.wav",
+        "text": "No hagas ruido, quédate muy cerca de mí aquí en silencio.",
+        "dur": 4.989,
+        "rms": 0.122,
+        "source": "sets/lily/_tomas t2"
+      },
+      "playful": {
+        "file": "lily-playful-es.wav",
+        "text": "Ay, claro que no me vas a ganar tan fácil, qué terco eres cuando te lo propones, ven acá.",
+        "dur": 5.954,
+        "rms": 0.1319,
+        "source": "sets/lily/_tomas t1"
+      },
+      "nervous": {
+        "file": "lily-nervous-es.wav",
+        "text": "Espera un segundo, siento que el corazón me late muy rápido ahora.",
+        "dur": 4.258,
+        "rms": 0.1282,
+        "source": "sets/lily/_tomas t1"
+      },
+      "intense": {
+        "file": "lily-intense-es.wav",
+        "text": "Por favor, no te detengas ahora, dime otra vez eso al oído.",
+        "dur": 4.154,
+        "rms": 0.1617,
+        "source": "sets/lily/_tomas t1"
+      },
+      "surprised": {
+        "file": "lily-surprised-es.wav",
+        "text": "¿De verdad hiciste todo esto por mí sin decirme nada antes?",
+        "dur": 3.882,
+        "rms": 0.1399,
+        "source": "sets/lily/_tomas t1"
+      },
+      "shout": {
+        "file": "lily-shout-es.wav",
+        "text": "¡Oye, detente ahora mismo y no te atrevas a dar un paso más!",
+        "dur": 3.875,
+        "rms": 0.1479,
+        "source": "sets/lily/_tomas t2"
+      },
+      "yielding": {
+        "file": "lily-yielding-es.wav",
+        "text": "Está bien... p-pero no me mires así, que me da mucha pena, ¿sí?",
+        "dur": 3.885,
+        "rms": 0.1455,
+        "source": "sets/lily/_tomas t1"
+      },
+      "choked": {
+        "file": "lily-choked-es.wav",
+        "text": "N-no... sigue... estoy... bien... solo... no... me sueltes... todavía...",
+        "dur": 9.5,
+        "rms": 0.122,
+        "source": "sets/lily/_tomas t2"
+      },
+      "complain": {
+        "file": "lily-complain-es.wav",
+        "text": "¡Oye, eso no es justo! ¡Siempre me haces lo mismo y luego te ríes!",
+        "dur": 4.635,
+        "rms": 0.1703,
+        "source": "sets/lily/_tomas t1"
+      },
+      "annoyed": {
+        "file": "lily-annoyed-es.wav",
+        "text": "No me hables ahorita, de verdad, que sigo bastante enojada contigo.",
+        "dur": 4.308,
+        "rms": 0.155,
+        "source": "sets/lily/_tomas t1"
+      },
+      "worried": {
+        "file": "lily-worried-es.wav",
+        "text": "Dime que no te pasó nada, por favor... me asustaste muchísimo.",
+        "dur": 4.572,
+        "rms": 0.1522,
+        "source": "sets/lily/_tomas t2"
+      },
+      "teary": {
+        "file": "lily-teary-es.wav",
+        "text": "No es tu culpa, de verdad... es que hoy todo me salió mal.",
+        "dur": 4.953,
+        "rms": 0.1459,
+        "source": "sets/lily/_tomas t2"
+      },
+      "excited": {
+        "file": "lily-excited-es.wav",
+        "text": "¡Mira, mira, ya está empezando! ¡Ven rápido, que te lo vas a perder!",
+        "dur": 3.764,
+        "rms": 0.1692,
+        "source": "sets/lily/_tomas t1"
+      },
+      "exercise": {
+        "file": "lily-exercise-es.wav",
+        "text": "Espera... ya casi... llegamos... solo una vuelta más... y descansamos, ¿va?",
+        "dur": 7.283,
+        "rms": 0.146,
+        "source": "sets/lily/_tomas t1"
+      },
+      "curious": {
+        "file": "lily-curious-es.wav",
+        "text": "Mmm... ¿y eso qué es? ¿De dónde lo sacaste? A ver, cuéntame bien.",
+        "dur": 5.61,
+        "rms": 0.1395,
+        "source": "sets/lily/_tomas t1"
+      },
+      "seductive": {
+        "file": "lily-seductive-es.wav",
+        "text": "Ven aquí... quiero ver qué tan valiente eres cuando apago la luz.",
+        "dur": 4.776,
+        "rms": 0.107,
+        "source": "sets/lily/_tomas t2"
+      },
+      "sleepy": {
+        "file": "lily-sleepy-es.wav",
+        "text": "Estoy muy cansada... quédate así, abrazándome, hasta que me duerma.",
+        "dur": 6.263,
+        "rms": 0.1263,
+        "source": "sets/lily/_tomas t2"
+      },
+      "scared": {
+        "file": "lily-scared-es.wav",
+        "text": "¿Escuchaste eso? Hay alguien afuera... no abras la puerta, por favor.",
+        "dur": 5.191,
+        "rms": 0.1176,
+        "source": "sets/lily/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "lily-scared-intense-es.wav",
+        "text": "¡No, no, no! ¡Aléjate de mí! ¡Por favor, no me hagas daño!",
+        "dur": 4.599,
+        "rms": 0.1838,
+        "source": "sets/lily/_tomas t1"
+      },
+      "firm": {
+        "file": "lily-firm-es.wav",
+        "text": "Quédate detrás de mí y no hagas nada hasta que yo te dé la orden.",
+        "dur": 4.91,
+        "rms": 0.1225,
+        "source": "sets/lily/_tomas t2"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "lily-sfx-moan.wav",
+        "dur": 2.351,
+        "rms": 0.1806,
+        "source": "sets/lily/_tomas t2"
+      },
+      "moan_long": {
+        "file": "lily-sfx-moan-long.wav",
+        "dur": 1.221,
+        "rms": 0.2005,
+        "source": "sets/lily/_tomas t2"
+      },
+      "moan_intense": {
+        "file": "lily-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.1082,
+        "source": "sets/lily/_tomas t1"
+      },
+      "ah_rising": {
+        "file": "lily-sfx-ah-rising.wav",
+        "dur": 1.6,
+        "rms": 0.2044,
+        "source": "sets/lily/_tomas t2"
+      },
+      "ah_shout": {
+        "file": "lily-sfx-ah-shout.wav",
+        "dur": 1.326,
+        "rms": 0.1705,
+        "source": "sets/lily/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "lily-sfx-ah-continuous.wav",
+        "dur": 4.5,
+        "rms": 0.095,
+        "source": "sets/lily/_tomas t1"
+      },
+      "ah_pain": {
+        "file": "lily-sfx-ah-pain.wav",
+        "dur": 4.0,
+        "rms": 0.1236,
+        "source": "sets/lily/_tomas t2"
+      },
+      "climax": {
+        "file": "lily-sfx-climax.wav",
+        "dur": 4.2,
+        "rms": 0.1575,
+        "source": "sets/lily/_tomas t2"
+      },
+      "whimper": {
+        "file": "lily-sfx-whimper.wav",
+        "dur": 1.363,
+        "rms": 0.1253,
+        "source": "sets/lily/_tomas t2"
+      }
+    }
+  },
+  "chris": {
+    "language": "Spanish",
+    "clips": {
+      "normal": {
+        "file": "chris-normal-es.wav",
+        "text": "Acércate un poco más y cuéntame cómo te fue hoy mientras descansamos tranquilos.",
+        "dur": 4.229,
+        "rms": 0.0962,
+        "source": "sets/chris/_tomas t2"
+      },
+      "whisper": {
+        "file": "chris-whisper-es.wav",
+        "text": "No hagas ruido, quédate muy cerca de mí aquí en silencio.",
+        "dur": 3.259,
+        "rms": 0.093,
+        "source": "sets/chris/_tomas t1"
+      },
+      "playful": {
+        "file": "chris-playful-es.wav",
+        "text": "Ay, claro que no me vas a ganar tan fácil, qué terco eres cuando te lo propones, ven acá.",
+        "dur": 4.17,
+        "rms": 0.0854,
+        "source": "sets/chris/_tomas t2"
+      },
+      "nervous": {
+        "file": "chris-nervous-es.wav",
+        "text": "Espera un segundo, siento que el corazón me late muy rápido ahora.",
+        "dur": 3.394,
+        "rms": 0.1041,
+        "source": "sets/chris/_tomas t1"
+      },
+      "intense": {
+        "file": "chris-intense-es.wav",
+        "text": "Por favor, no te detengas ahora, dime otra vez eso al oído.",
+        "dur": 3.738,
+        "rms": 0.1357,
+        "source": "sets/chris/_tomas t2"
+      },
+      "surprised": {
+        "file": "chris-surprised-es.wav",
+        "text": "¿De verdad hiciste todo esto por mí sin decirme nada antes?",
+        "dur": 3.537,
+        "rms": 0.1223,
+        "source": "sets/chris/_tomas t2"
+      },
+      "shout": {
+        "file": "chris-shout-es.wav",
+        "text": "¡Oye, detente ahora mismo y no te atrevas a dar un paso más!",
+        "dur": 3.942,
+        "rms": 0.1228,
+        "source": "sets/chris/_tomas t1"
+      },
+      "yielding": {
+        "file": "chris-yielding-es.wav",
+        "text": "Está bien... p-pero no me mires así, que me da mucha pena, ¿sí?",
+        "dur": 4.115,
+        "rms": 0.0861,
+        "source": "sets/chris/_tomas t1"
+      },
+      "choked": {
+        "file": "chris-choked-es.wav",
+        "text": "N-no... sigue... estoy... bien... solo... no... me sueltes... todavía...",
+        "dur": 7.239,
+        "rms": 0.1053,
+        "source": "sets/chris/_tomas t1"
+      },
+      "complain": {
+        "file": "chris-complain-es.wav",
+        "text": "¡Oye, eso no es justo! ¡Siempre me haces lo mismo y luego te ríes!",
+        "dur": 4.039,
+        "rms": 0.1447,
+        "source": "sets/chris/_tomas t2"
+      },
+      "annoyed": {
+        "file": "chris-annoyed-es.wav",
+        "text": "No me hables ahorita, de verdad, que sigo bastante enojado contigo.",
+        "dur": 4.074,
+        "rms": 0.1101,
+        "source": "sets/chris/_tomas t2"
+      },
+      "worried": {
+        "file": "chris-worried-es.wav",
+        "text": "Dime que no te pasó nada, por favor... me asustaste muchísimo.",
+        "dur": 4.085,
+        "rms": 0.1079,
+        "source": "sets/chris/_tomas t1"
+      },
+      "teary": {
+        "file": "chris-teary-es.wav",
+        "text": "No es tu culpa, de verdad... es que hoy todo me salió mal.",
+        "dur": 4.593,
+        "rms": 0.1197,
+        "source": "sets/chris/_tomas t2"
+      },
+      "excited": {
+        "file": "chris-excited-es.wav",
+        "text": "¡Mira, mira, ya está empezando! ¡Ven rápido, que te lo vas a perder!",
+        "dur": 3.907,
+        "rms": 0.1173,
+        "source": "sets/chris/_tomas t1"
+      },
+      "exercise": {
+        "file": "chris-exercise-es.wav",
+        "text": "Espera... ya casi... llegamos... solo una vuelta más... y descansamos, ¿va?",
+        "dur": 5.447,
+        "rms": 0.0992,
+        "source": "sets/chris/_tomas t2"
+      },
+      "curious": {
+        "file": "chris-curious-es.wav",
+        "text": "Mmm... ¿y eso qué es? ¿De dónde lo sacaste? A ver, cuéntame bien.",
+        "dur": 4.964,
+        "rms": 0.0881,
+        "source": "sets/chris/_tomas t1"
+      },
+      "seductive": {
+        "file": "chris-seductive-es.wav",
+        "text": "Ven aquí... quiero ver qué tan valiente eres cuando apago la luz.",
+        "dur": 3.541,
+        "rms": 0.0848,
+        "source": "sets/chris/_tomas t1"
+      },
+      "sleepy": {
+        "file": "chris-sleepy-es.wav",
+        "text": "Estoy muy cansado... quédate así, abrazándome, hasta que me duerma.",
+        "dur": 5.076,
+        "rms": 0.0834,
+        "source": "sets/chris/_tomas t2"
+      },
+      "scared": {
+        "file": "chris-scared-es.wav",
+        "text": "¿Escuchaste eso? Hay alguien afuera... no abras la puerta, por favor.",
+        "dur": 4.016,
+        "rms": 0.0996,
+        "source": "sets/chris/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "chris-scared-intense-es.wav",
+        "text": "¡No, no, no! ¡Aléjate de mí! ¡Por favor, no me hagas daño!",
+        "dur": 4.216,
+        "rms": 0.1529,
+        "source": "sets/chris/_tomas t2"
+      },
+      "firm": {
+        "file": "chris-firm-es.wav",
+        "text": "Quédate detrás de mí y no hagas nada hasta que yo te dé la orden.",
+        "dur": 3.4,
+        "rms": 0.1126,
+        "source": "sets/chris/_tomas t2"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "chris-sfx-moan.wav",
+        "dur": 2.271,
+        "rms": 0.1317,
+        "source": "sets/chris/_tomas t1"
+      },
+      "moan_long": {
+        "file": "chris-sfx-moan-long.wav",
+        "dur": 2.161,
+        "rms": 0.1521,
+        "source": "sets/chris/_tomas t2"
+      },
+      "moan_intense": {
+        "file": "chris-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.0894,
+        "source": "sets/chris/_tomas t1"
+      },
+      "ah_rising": {
+        "file": "chris-sfx-ah-rising.wav",
+        "dur": 0.629,
+        "rms": 0.1864,
+        "source": "sets/chris/_tomas t1"
+      },
+      "ah_shout": {
+        "file": "chris-sfx-ah-shout.wav",
+        "dur": 1.678,
+        "rms": 0.1791,
+        "source": "sets/chris/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "chris-sfx-ah-continuous.wav",
+        "dur": 4.5,
+        "rms": 0.1019,
+        "source": "sets/chris/_tomas t1"
+      },
+      "ah_pain": {
+        "file": "chris-sfx-ah-pain.wav",
+        "dur": 3.392,
+        "rms": 0.1006,
+        "source": "sets/chris/_tomas t1"
+      },
+      "climax": {
+        "file": "chris-sfx-climax.wav",
+        "dur": 3.795,
+        "rms": 0.0993,
+        "source": "sets/chris/_tomas t2"
+      },
+      "whimper": {
+        "file": "chris-sfx-whimper.wav",
+        "dur": 1.521,
+        "rms": 0.1412,
+        "source": "sets/chris/_tomas t2"
+      }
+    }
+  },
+  "angel": {
+    "language": "Spanish",
+    "clips": {
+      "normal": {
+        "file": "angel-normal-es.wav",
+        "text": "Acércate un poco más y cuéntame cómo te fue hoy mientras descansamos tranquilos.",
+        "dur": 3.603,
+        "rms": 0.1187,
+        "source": "sets/angel/_tomas t1"
+      },
+      "whisper": {
+        "file": "angel-whisper-es.wav",
+        "text": "No hagas ruido, quédate muy cerca de mí aquí en silencio.",
+        "dur": 2.921,
+        "rms": 0.0879,
+        "source": "sets/angel/_tomas t1"
+      },
+      "playful": {
+        "file": "angel-playful-es.wav",
+        "text": "Ay, claro que no me vas a ganar tan fácil, qué terco eres cuando te lo propones, ven acá.",
+        "dur": 4.171,
+        "rms": 0.1109,
+        "source": "sets/angel/_tomas t1"
+      },
+      "nervous": {
+        "file": "angel-nervous-es.wav",
+        "text": "Espera un segundo, siento que el corazón me late muy rápido ahora.",
+        "dur": 3.128,
+        "rms": 0.0989,
+        "source": "sets/angel/_tomas t1"
+      },
+      "intense": {
+        "file": "angel-intense-es.wav",
+        "text": "Por favor, no te detengas ahora, dime otra vez eso al oído.",
+        "dur": 3.132,
+        "rms": 0.1034,
+        "source": "sets/angel/_tomas t2"
+      },
+      "surprised": {
+        "file": "angel-surprised-es.wav",
+        "text": "¿De verdad hiciste todo esto por mí sin decirme nada antes?",
+        "dur": 2.971,
+        "rms": 0.0955,
+        "source": "sets/angel/_tomas t2"
+      },
+      "shout": {
+        "file": "angel-shout-es.wav",
+        "text": "¡Oye, detente ahora mismo y no te atrevas a dar un paso más!",
+        "dur": 3.044,
+        "rms": 0.1182,
+        "source": "sets/angel/_tomas t1"
+      },
+      "yielding": {
+        "file": "angel-yielding-es.wav",
+        "text": "Está bien... p-pero no me mires así, que me da mucha pena, ¿sí?",
+        "dur": 4.418,
+        "rms": 0.1141,
+        "source": "sets/angel/_tomas t2"
+      },
+      "choked": {
+        "file": "angel-choked-es.wav",
+        "text": "N-no... sigue... estoy... bien... solo... no... me sueltes... todavía...",
+        "dur": 7.743,
+        "rms": 0.112,
+        "source": "sets/angel/_tomas t1"
+      },
+      "complain": {
+        "file": "angel-complain-es.wav",
+        "text": "¡Oye, eso no es justo! ¡Siempre me haces lo mismo y luego te ríes!",
+        "dur": 3.346,
+        "rms": 0.1121,
+        "source": "sets/angel/_tomas t1"
+      },
+      "annoyed": {
+        "file": "angel-annoyed-es.wav",
+        "text": "No me hables ahorita, de verdad, que sigo bastante enojado contigo.",
+        "dur": 3.044,
+        "rms": 0.0857,
+        "source": "sets/angel/_tomas t2"
+      },
+      "worried": {
+        "file": "angel-worried-es.wav",
+        "text": "Dime que no te pasó nada, por favor... me asustaste muchísimo.",
+        "dur": 3.131,
+        "rms": 0.1326,
+        "source": "sets/angel/_tomas t1"
+      },
+      "teary": {
+        "file": "angel-teary-es.wav",
+        "text": "No es tu culpa, de verdad... es que hoy todo me salió mal.",
+        "dur": 3.009,
+        "rms": 0.1261,
+        "source": "sets/angel/_tomas t1"
+      },
+      "excited": {
+        "file": "angel-excited-es.wav",
+        "text": "¡Mira, mira, ya está empezando! ¡Ven rápido, que te lo vas a perder!",
+        "dur": 2.995,
+        "rms": 0.133,
+        "source": "sets/angel/_tomas t2"
+      },
+      "exercise": {
+        "file": "angel-exercise-es.wav",
+        "text": "Espera... ya casi... llegamos... solo una vuelta más... y descansamos, ¿va?",
+        "dur": 3.976,
+        "rms": 0.0938,
+        "source": "sets/angel/_tomas t1"
+      },
+      "curious": {
+        "file": "angel-curious-es.wav",
+        "text": "Mmm... ¿y eso qué es? ¿De dónde lo sacaste? A ver, cuéntame bien.",
+        "dur": 3.915,
+        "rms": 0.1266,
+        "source": "sets/angel/_tomas t1"
+      },
+      "seductive": {
+        "file": "angel-seductive-es.wav",
+        "text": "Ven aquí... quiero ver qué tan valiente eres cuando apago la luz.",
+        "dur": 3.886,
+        "rms": 0.1295,
+        "source": "sets/angel/_tomas t1"
+      },
+      "sleepy": {
+        "file": "angel-sleepy-es.wav",
+        "text": "Estoy muy cansado... quédate así, abrazándome, hasta que me duerma.",
+        "dur": 4.31,
+        "rms": 0.1257,
+        "source": "sets/angel/_tomas t2"
+      },
+      "scared": {
+        "file": "angel-scared-es.wav",
+        "text": "¿Escuchaste eso? Hay alguien afuera... no abras la puerta, por favor.",
+        "dur": 3.951,
+        "rms": 0.1296,
+        "source": "sets/angel/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "angel-scared-intense-es.wav",
+        "text": "¡No, no, no! ¡Aléjate de mí! ¡Por favor, no me hagas daño!",
+        "dur": 4.163,
+        "rms": 0.1299,
+        "source": "sets/angel/_tomas t2"
+      },
+      "firm": {
+        "file": "angel-firm-es.wav",
+        "text": "Quédate detrás de mí y no hagas nada hasta que yo te dé la orden.",
+        "dur": 2.913,
+        "rms": 0.1788,
+        "source": "sets/angel/_tomas t2"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "angel-sfx-moan.wav",
+        "dur": 2.022,
+        "rms": 0.1197,
+        "source": "sets/angel/_tomas t1"
+      },
+      "moan_long": {
+        "file": "angel-sfx-moan-long.wav",
+        "dur": 3.6,
+        "rms": 0.0692,
+        "source": "sets/angel/_tomas t1"
+      },
+      "moan_intense": {
+        "file": "angel-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.0952,
+        "source": "sets/angel/_tomas t1"
+      },
+      "ah_rising": {
+        "file": "angel-sfx-ah-rising.wav",
+        "dur": 0.712,
+        "rms": 0.1027,
+        "source": "sets/angel/_tomas t1"
+      },
+      "ah_shout": {
+        "file": "angel-sfx-ah-shout.wav",
+        "dur": 1.049,
+        "rms": 0.1547,
+        "source": "sets/angel/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "angel-sfx-ah-continuous.wav",
+        "dur": 3.36,
+        "rms": 0.1098,
+        "source": "sets/angel/_tomas t2"
+      },
+      "ah_pain": {
+        "file": "angel-sfx-ah-pain.wav",
+        "dur": 3.684,
+        "rms": 0.1018,
+        "source": "sets/angel/_tomas t2"
+      },
+      "climax": {
+        "file": "angel-sfx-climax.wav",
+        "dur": 2.882,
+        "rms": 0.0884,
+        "source": "sets/angel/_tomas t1"
+      },
+      "whimper": {
+        "file": "angel-sfx-whimper.wav",
+        "dur": 1.8,
+        "rms": 0.1448,
+        "source": "sets/angel/_tomas t2"
+      }
+    }
+  },
+  "jessica": {
+    "language": "English",
+    "clips": {
+      "normal": {
+        "file": "jessica-normal-en.wav",
+        "text": "Come a little closer and tell me how your day went while we relax together.",
+        "dur": 5.419,
+        "rms": 0.1642,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "whisper": {
+        "file": "jessica-whisper-en.wav",
+        "text": "Don't make a sound, just stay right here, close to me, in the quiet.",
+        "dur": 6.664,
+        "rms": 0.098,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "playful": {
+        "file": "jessica-playful-en.wav",
+        "text": "Oh, no way you're beating me that easily. You're so stubborn when you set your mind to something. Come here.",
+        "dur": 6.855,
+        "rms": 0.1148,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "nervous": {
+        "file": "jessica-nervous-en.wav",
+        "text": "Wait a second... I can feel my heart beating really fast right now.",
+        "dur": 4.576,
+        "rms": 0.1613,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "intense": {
+        "file": "jessica-intense-en.wav",
+        "text": "Please, don't stop now... say that in my ear again.",
+        "dur": 4.417,
+        "rms": 0.125,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "surprised": {
+        "file": "jessica-surprised-en.wav",
+        "text": "Did you really do all of this for me without telling me anything?",
+        "dur": 4.976,
+        "rms": 0.1185,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "shout": {
+        "file": "jessica-shout-en.wav",
+        "text": "Hey, stop right there, and don't you dare take another step!",
+        "dur": 3.678,
+        "rms": 0.1051,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "yielding": {
+        "file": "jessica-yielding-en.wav",
+        "text": "Okay... b-but don't look at me like that, it's so embarrassing, okay?",
+        "dur": 6.338,
+        "rms": 0.09,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "choked": {
+        "file": "jessica-choked-en.wav",
+        "text": "N-no... keep going... I'm... fine... just... don't... let go of me... yet...",
+        "dur": 9.5,
+        "rms": 0.0734,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "complain": {
+        "file": "jessica-complain-en.wav",
+        "text": "Hey, that's not fair! You always do this to me and then you laugh!",
+        "dur": 5.478,
+        "rms": 0.128,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "annoyed": {
+        "file": "jessica-annoyed-en.wav",
+        "text": "Don't talk to me right now, seriously, I'm still really mad at you.",
+        "dur": 3.812,
+        "rms": 0.1282,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "worried": {
+        "file": "jessica-worried-en.wav",
+        "text": "Tell me nothing happened to you, please... you scared me so much.",
+        "dur": 4.603,
+        "rms": 0.1155,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "teary": {
+        "file": "jessica-teary-en.wav",
+        "text": "It's not your fault, really... today everything just went wrong.",
+        "dur": 7.196,
+        "rms": 0.0875,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "excited": {
+        "file": "jessica-excited-en.wav",
+        "text": "Look, look, it's starting! Come quick, you're gonna miss it!",
+        "dur": 3.4,
+        "rms": 0.1392,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "exercise": {
+        "file": "jessica-exercise-en.wav",
+        "text": "Wait... almost... there... just one more lap... and then we rest, okay?",
+        "dur": 7.5,
+        "rms": 0.1119,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "curious": {
+        "file": "jessica-curious-en.wav",
+        "text": "Hmm... and what's that? Where did you get it? Come on, tell me everything.",
+        "dur": 5.995,
+        "rms": 0.1192,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "seductive": {
+        "file": "jessica-seductive-en.wav",
+        "text": "Come here... I want to see how brave you are when I turn off the lights.",
+        "dur": 5.095,
+        "rms": 0.1578,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "sleepy": {
+        "file": "jessica-sleepy-en.wav",
+        "text": "I'm so tired... stay just like this, holding me, until I fall asleep.",
+        "dur": 7.5,
+        "rms": 0.0994,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "scared": {
+        "file": "jessica-scared-en.wav",
+        "text": "Did you hear that? Someone's outside... please don't open the door.",
+        "dur": 4.622,
+        "rms": 0.0785,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "jessica-scared-intense-en.wav",
+        "text": "No, no, no! Get away from me! Please, don't hurt me!",
+        "dur": 4.51,
+        "rms": 0.1388,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "firm": {
+        "file": "jessica-firm-en.wav",
+        "text": "Stay behind me and don't do anything until I give the order.",
+        "dur": 4.084,
+        "rms": 0.1019,
+        "source": "sets/jessica/_tomas t1"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "jessica-sfx-moan.wav",
+        "dur": 2.451,
+        "rms": 0.1592,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "moan_long": {
+        "file": "jessica-sfx-moan-long.wav",
+        "dur": 1.238,
+        "rms": 0.1794,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "moan_intense": {
+        "file": "jessica-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.0343,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "ah_rising": {
+        "file": "jessica-sfx-ah-rising.wav",
+        "dur": 1.245,
+        "rms": 0.1688,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "ah_shout": {
+        "file": "jessica-sfx-ah-shout.wav",
+        "dur": 1.335,
+        "rms": 0.1696,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "jessica-sfx-ah-continuous.wav",
+        "dur": 4.5,
+        "rms": 0.0953,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "ah_pain": {
+        "file": "jessica-sfx-ah-pain.wav",
+        "dur": 3.961,
+        "rms": 0.1113,
+        "source": "sets/jessica/_tomas t1"
+      },
+      "climax": {
+        "file": "jessica-sfx-climax.wav",
+        "dur": 4.2,
+        "rms": 0.1151,
+        "source": "sets/jessica/_tomas t2"
+      },
+      "whimper": {
+        "file": "jessica-sfx-whimper.wav",
+        "dur": 1.172,
+        "rms": 0.1959,
+        "source": "sets/jessica/_tomas t2"
+      }
+    }
+  },
+  "matilda": {
+    "language": "English",
+    "clips": {
+      "normal": {
+        "file": "matilda-normal-en.wav",
+        "text": "Come a little closer and tell me how your day went while we relax together.",
+        "dur": 3.681,
+        "rms": 0.155,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "whisper": {
+        "file": "matilda-whisper-en.wav",
+        "text": "Don't make a sound, just stay right here, close to me, in the quiet.",
+        "dur": 4.309,
+        "rms": 0.1154,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "playful": {
+        "file": "matilda-playful-en.wav",
+        "text": "Oh, no way you're beating me that easily. You're so stubborn when you set your mind to something. Come here.",
+        "dur": 6.359,
+        "rms": 0.1266,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "nervous": {
+        "file": "matilda-nervous-en.wav",
+        "text": "Wait a second... I can feel my heart beating really fast right now.",
+        "dur": 4.231,
+        "rms": 0.135,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "intense": {
+        "file": "matilda-intense-en.wav",
+        "text": "Please, don't stop now... say that in my ear again.",
+        "dur": 3.323,
+        "rms": 0.1478,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "surprised": {
+        "file": "matilda-surprised-en.wav",
+        "text": "Did you really do all of this for me without telling me anything?",
+        "dur": 3.073,
+        "rms": 0.1364,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "shout": {
+        "file": "matilda-shout-en.wav",
+        "text": "Hey, stop right there, and don't you dare take another step!",
+        "dur": 3.696,
+        "rms": 0.1898,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "yielding": {
+        "file": "matilda-yielding-en.wav",
+        "text": "Okay... b-but don't look at me like that, it's so embarrassing, okay?",
+        "dur": 4.447,
+        "rms": 0.1263,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "choked": {
+        "file": "matilda-choked-en.wav",
+        "text": "N-no... keep going... I'm... fine... just... don't... let go of me... yet...",
+        "dur": 8.167,
+        "rms": 0.1349,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "complain": {
+        "file": "matilda-complain-en.wav",
+        "text": "Hey, that's not fair! You always do this to me and then you laugh!",
+        "dur": 3.94,
+        "rms": 0.1748,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "annoyed": {
+        "file": "matilda-annoyed-en.wav",
+        "text": "Don't talk to me right now, seriously, I'm still really mad at you.",
+        "dur": 2.885,
+        "rms": 0.1375,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "worried": {
+        "file": "matilda-worried-en.wav",
+        "text": "Tell me nothing happened to you, please... you scared me so much.",
+        "dur": 3.827,
+        "rms": 0.138,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "teary": {
+        "file": "matilda-teary-en.wav",
+        "text": "It's not your fault, really... today everything just went wrong.",
+        "dur": 3.902,
+        "rms": 0.1306,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "excited": {
+        "file": "matilda-excited-en.wav",
+        "text": "Look, look, it's starting! Come quick, you're gonna miss it!",
+        "dur": 2.908,
+        "rms": 0.1688,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "exercise": {
+        "file": "matilda-exercise-en.wav",
+        "text": "Wait... almost... there... just one more lap... and then we rest, okay?",
+        "dur": 5.771,
+        "rms": 0.1401,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "curious": {
+        "file": "matilda-curious-en.wav",
+        "text": "Hmm... and what's that? Where did you get it? Come on, tell me everything.",
+        "dur": 4.871,
+        "rms": 0.1303,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "seductive": {
+        "file": "matilda-seductive-en.wav",
+        "text": "Come here... I want to see how brave you are when I turn off the lights.",
+        "dur": 4.258,
+        "rms": 0.1262,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "sleepy": {
+        "file": "matilda-sleepy-en.wav",
+        "text": "I'm so tired... stay just like this, holding me, until I fall asleep.",
+        "dur": 5.931,
+        "rms": 0.1085,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "scared": {
+        "file": "matilda-scared-en.wav",
+        "text": "Did you hear that? Someone's outside... please don't open the door.",
+        "dur": 4.632,
+        "rms": 0.1164,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "matilda-scared-intense-en.wav",
+        "text": "No, no, no! Get away from me! Please, don't hurt me!",
+        "dur": 3.888,
+        "rms": 0.1752,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "firm": {
+        "file": "matilda-firm-en.wav",
+        "text": "Stay behind me and don't do anything until I give the order.",
+        "dur": 3.144,
+        "rms": 0.1207,
+        "source": "sets/matilda/_tomas t1"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "matilda-sfx-moan.wav",
+        "dur": 2.246,
+        "rms": 0.1266,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "moan_long": {
+        "file": "matilda-sfx-moan-long.wav",
+        "dur": 1.669,
+        "rms": 0.1682,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "moan_intense": {
+        "file": "matilda-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.0897,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "ah_rising": {
+        "file": "matilda-sfx-ah-rising.wav",
+        "dur": 1.285,
+        "rms": 0.1844,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "ah_shout": {
+        "file": "matilda-sfx-ah-shout.wav",
+        "dur": 1.071,
+        "rms": 0.1831,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "matilda-sfx-ah-continuous.wav",
+        "dur": 4.5,
+        "rms": 0.1634,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "ah_pain": {
+        "file": "matilda-sfx-ah-pain.wav",
+        "dur": 3.719,
+        "rms": 0.1592,
+        "source": "sets/matilda/_tomas t2"
+      },
+      "climax": {
+        "file": "matilda-sfx-climax.wav",
+        "dur": 4.133,
+        "rms": 0.1954,
+        "source": "sets/matilda/_tomas t1"
+      },
+      "whimper": {
+        "file": "matilda-sfx-whimper.wav",
+        "dur": 1.446,
+        "rms": 0.1557,
+        "source": "sets/matilda/_tomas t2"
+      }
+    }
+  },
+  "chris-en": {
+    "language": "English",
+    "clips": {
+      "normal": {
+        "file": "chris-en-normal-en.wav",
+        "text": "Come a little closer and tell me how your day went while we relax together.",
+        "dur": 3.089,
+        "rms": 0.1029,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "whisper": {
+        "file": "chris-en-whisper-en.wav",
+        "text": "Don't make a sound, just stay right here, close to me, in the quiet.",
+        "dur": 4.167,
+        "rms": 0.0735,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "playful": {
+        "file": "chris-en-playful-en.wav",
+        "text": "Oh, no way you're beating me that easily. You're so stubborn when you set your mind to something. Come here.",
+        "dur": 5.73,
+        "rms": 0.1093,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "nervous": {
+        "file": "chris-en-nervous-en.wav",
+        "text": "Wait a second... I can feel my heart beating really fast right now.",
+        "dur": 4.091,
+        "rms": 0.0909,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "intense": {
+        "file": "chris-en-intense-en.wav",
+        "text": "Please, don't stop now... say that in my ear again.",
+        "dur": 3.711,
+        "rms": 0.0957,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "surprised": {
+        "file": "chris-en-surprised-en.wav",
+        "text": "Did you really do all of this for me without telling me anything?",
+        "dur": 3.417,
+        "rms": 0.132,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "shout": {
+        "file": "chris-en-shout-en.wav",
+        "text": "Hey, stop right there, and don't you dare take another step!",
+        "dur": 2.792,
+        "rms": 0.1248,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "yielding": {
+        "file": "chris-en-yielding-en.wav",
+        "text": "Okay... b-but don't look at me like that, it's so embarrassing, okay?",
+        "dur": 3.947,
+        "rms": 0.1015,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "choked": {
+        "file": "chris-en-choked-en.wav",
+        "text": "N-no... keep going... I'm... fine... just... don't... let go of me... yet...",
+        "dur": 9.5,
+        "rms": 0.0819,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "complain": {
+        "file": "chris-en-complain-en.wav",
+        "text": "Hey, that's not fair! You always do this to me and then you laugh!",
+        "dur": 3.602,
+        "rms": 0.1193,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "annoyed": {
+        "file": "chris-en-annoyed-en.wav",
+        "text": "Don't talk to me right now, seriously, I'm still really mad at you.",
+        "dur": 3.04,
+        "rms": 0.08,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "worried": {
+        "file": "chris-en-worried-en.wav",
+        "text": "Tell me nothing happened to you, please... you scared me so much.",
+        "dur": 3.263,
+        "rms": 0.1154,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "teary": {
+        "file": "chris-en-teary-en.wav",
+        "text": "It's not your fault, really... today everything just went wrong.",
+        "dur": 4.242,
+        "rms": 0.0998,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "excited": {
+        "file": "chris-en-excited-en.wav",
+        "text": "Look, look, it's starting! Come quick, you're gonna miss it!",
+        "dur": 2.0,
+        "rms": 0.1529,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "exercise": {
+        "file": "chris-en-exercise-en.wav",
+        "text": "Wait... almost... there... just one more lap... and then we rest, okay?",
+        "dur": 5.509,
+        "rms": 0.0929,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "curious": {
+        "file": "chris-en-curious-en.wav",
+        "text": "Hmm... and what's that? Where did you get it? Come on, tell me everything.",
+        "dur": 4.388,
+        "rms": 0.0883,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "seductive": {
+        "file": "chris-en-seductive-en.wav",
+        "text": "Come here... I want to see how brave you are when I turn off the lights.",
+        "dur": 3.702,
+        "rms": 0.1136,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "sleepy": {
+        "file": "chris-en-sleepy-en.wav",
+        "text": "I'm so tired... stay just like this, holding me, until I fall asleep.",
+        "dur": 4.933,
+        "rms": 0.0725,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "scared": {
+        "file": "chris-en-scared-en.wav",
+        "text": "Did you hear that? Someone's outside... please don't open the door.",
+        "dur": 4.54,
+        "rms": 0.091,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "chris-en-scared-intense-en.wav",
+        "text": "No, no, no! Get away from me! Please, don't hurt me!",
+        "dur": 3.268,
+        "rms": 0.1598,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "firm": {
+        "file": "chris-en-firm-en.wav",
+        "text": "Stay behind me and don't do anything until I give the order.",
+        "dur": 2.888,
+        "rms": 0.104,
+        "source": "sets/chris-en/_tomas t2"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "chris-en-sfx-moan.wav",
+        "dur": 2.6,
+        "rms": 0.1082,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "moan_long": {
+        "file": "chris-en-sfx-moan-long.wav",
+        "dur": 2.855,
+        "rms": 0.1114,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "moan_intense": {
+        "file": "chris-en-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.1308,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "ah_rising": {
+        "file": "chris-en-sfx-ah-rising.wav",
+        "dur": 1.207,
+        "rms": 0.1228,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "ah_shout": {
+        "file": "chris-en-sfx-ah-shout.wav",
+        "dur": 1.669,
+        "rms": 0.1465,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "ah_continuous": {
+        "file": "chris-en-sfx-ah-continuous.wav",
+        "dur": 4.032,
+        "rms": 0.1114,
+        "source": "sets/chris-en/_tomas t1"
+      },
+      "ah_pain": {
+        "file": "chris-en-sfx-ah-pain.wav",
+        "dur": 3.79,
+        "rms": 0.0982,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "climax": {
+        "file": "chris-en-sfx-climax.wav",
+        "dur": 4.2,
+        "rms": 0.0847,
+        "source": "sets/chris-en/_tomas t2"
+      },
+      "whimper": {
+        "file": "chris-en-sfx-whimper.wav",
+        "dur": 1.8,
+        "rms": 0.1482,
+        "source": "sets/chris-en/_tomas t2"
+      }
+    }
+  },
+  "roger": {
+    "language": "English",
+    "clips": {
+      "normal": {
+        "file": "roger-normal-en.wav",
+        "text": "Come a little closer and tell me how your day went while we relax together.",
+        "dur": 4.597,
+        "rms": 0.125,
+        "source": "sets/roger/_tomas t2"
+      },
+      "whisper": {
+        "file": "roger-whisper-en.wav",
+        "text": "Don't make a sound, just stay right here, close to me, in the quiet.",
+        "dur": 5.277,
+        "rms": 0.1114,
+        "source": "sets/roger/_tomas t1"
+      },
+      "playful": {
+        "file": "roger-playful-en.wav",
+        "text": "Oh, no way you're beating me that easily. You're so stubborn when you set your mind to something. Come here.",
+        "dur": 5.965,
+        "rms": 0.136,
+        "source": "sets/roger/_tomas t1"
+      },
+      "nervous": {
+        "file": "roger-nervous-en.wav",
+        "text": "Wait a second... I can feel my heart beating really fast right now.",
+        "dur": 5.517,
+        "rms": 0.1246,
+        "source": "sets/roger/_tomas t2"
+      },
+      "intense": {
+        "file": "roger-intense-en.wav",
+        "text": "Please, don't stop now... say that in my ear again.",
+        "dur": 4.132,
+        "rms": 0.0982,
+        "source": "sets/roger/_tomas t1"
+      },
+      "surprised": {
+        "file": "roger-surprised-en.wav",
+        "text": "Did you really do all of this for me without telling me anything?",
+        "dur": 3.867,
+        "rms": 0.1286,
+        "source": "sets/roger/_tomas t1"
+      },
+      "shout": {
+        "file": "roger-shout-en.wav",
+        "text": "Hey, stop right there, and don't you dare take another step!",
+        "dur": 3.976,
+        "rms": 0.1104,
+        "source": "sets/roger/_tomas t1"
+      },
+      "yielding": {
+        "file": "roger-yielding-en.wav",
+        "text": "Okay... b-but don't look at me like that, it's so embarrassing, okay?",
+        "dur": 4.56,
+        "rms": 0.108,
+        "source": "sets/roger/_tomas t1"
+      },
+      "choked": {
+        "file": "roger-choked-en.wav",
+        "text": "N-no... keep going... I'm... fine... just... don't... let go of me... yet...",
+        "dur": 9.5,
+        "rms": 0.0992,
+        "source": "sets/roger/_tomas t1"
+      },
+      "complain": {
+        "file": "roger-complain-en.wav",
+        "text": "Hey, that's not fair! You always do this to me and then you laugh!",
+        "dur": 4.227,
+        "rms": 0.1557,
+        "source": "sets/roger/_tomas t1"
+      },
+      "annoyed": {
+        "file": "roger-annoyed-en.wav",
+        "text": "Don't talk to me right now, seriously, I'm still really mad at you.",
+        "dur": 4.023,
+        "rms": 0.1172,
+        "source": "sets/roger/_tomas t2"
+      },
+      "worried": {
+        "file": "roger-worried-en.wav",
+        "text": "Tell me nothing happened to you, please... you scared me so much.",
+        "dur": 4.242,
+        "rms": 0.1122,
+        "source": "sets/roger/_tomas t1"
+      },
+      "teary": {
+        "file": "roger-teary-en.wav",
+        "text": "It's not your fault, really... today everything just went wrong.",
+        "dur": 5.0,
+        "rms": 0.1085,
+        "source": "sets/roger/_tomas t2"
+      },
+      "excited": {
+        "file": "roger-excited-en.wav",
+        "text": "Look, look, it's starting! Come quick, you're gonna miss it!",
+        "dur": 2.736,
+        "rms": 0.1403,
+        "source": "sets/roger/_tomas t2"
+      },
+      "exercise": {
+        "file": "roger-exercise-en.wav",
+        "text": "Wait... almost... there... just one more lap... and then we rest, okay?",
+        "dur": 7.5,
+        "rms": 0.0947,
+        "source": "sets/roger/_tomas t2"
+      },
+      "curious": {
+        "file": "roger-curious-en.wav",
+        "text": "Hmm... and what's that? Where did you get it? Come on, tell me everything.",
+        "dur": 6.007,
+        "rms": 0.1105,
+        "source": "sets/roger/_tomas t2"
+      },
+      "seductive": {
+        "file": "roger-seductive-en.wav",
+        "text": "Come here... I want to see how brave you are when I turn off the lights.",
+        "dur": 5.316,
+        "rms": 0.1263,
+        "source": "sets/roger/_tomas t2"
+      },
+      "sleepy": {
+        "file": "roger-sleepy-en.wav",
+        "text": "I'm so tired... stay just like this, holding me, until I fall asleep.",
+        "dur": 7.063,
+        "rms": 0.0914,
+        "source": "sets/roger/_tomas t2"
+      },
+      "scared": {
+        "file": "roger-scared-en.wav",
+        "text": "Did you hear that? Someone's outside... please don't open the door.",
+        "dur": 4.542,
+        "rms": 0.1385,
+        "source": "sets/roger/_tomas t1"
+      },
+      "scared_intense": {
+        "file": "roger-scared-intense-en.wav",
+        "text": "No, no, no! Get away from me! Please, don't hurt me!",
+        "dur": 3.643,
+        "rms": 0.1283,
+        "source": "sets/roger/_tomas t1"
+      },
+      "firm": {
+        "file": "roger-firm-en.wav",
+        "text": "Stay behind me and don't do anything until I give the order.",
+        "dur": 3.486,
+        "rms": 0.1072,
+        "source": "sets/roger/_tomas t1"
+      }
+    },
+    "sfx": {
+      "moan": {
+        "file": "roger-sfx-moan.wav",
+        "dur": 2.6,
+        "rms": 0.0624,
+        "source": "sets/roger/_tomas t1"
+      },
+      "moan_long": {
+        "file": "roger-sfx-moan-long.wav",
+        "dur": 3.397,
+        "rms": 0.1364,
+        "source": "sets/roger/_tomas t2"
+      },
+      "moan_intense": {
+        "file": "roger-sfx-moan-intense.wav",
+        "dur": 3.0,
+        "rms": 0.1048,
+        "source": "sets/roger/_tomas t2"
+      },
+      "ah_rising": {
+        "file": "roger-sfx-ah-rising.wav",
+        "dur": 1.022,
+        "rms": 0.1685,
+        "source": "sets/roger/_tomas t2"
+      },
+      "ah_shout": {
+        "file": "roger-sfx-ah-shout.wav",
+        "dur": 1.8,
+        "rms": 0.1113,
+        "source": "sets/roger/_tomas t2"
+      },
+      "ah_continuous": {
+        "file": "roger-sfx-ah-continuous.wav",
+        "dur": 4.5,
+        "rms": 0.1236,
+        "source": "sets/roger/_tomas t2"
+      },
+      "ah_pain": {
+        "file": "roger-sfx-ah-pain.wav",
+        "dur": 3.45,
+        "rms": 0.1507,
+        "source": "sets/roger/_tomas t2"
+      },
+      "climax": {
+        "file": "roger-sfx-climax.wav",
+        "dur": 4.2,
+        "rms": 0.1121,
+        "source": "sets/roger/_tomas t1"
+      },
+      "whimper": {
+        "file": "roger-sfx-whimper.wav",
+        "dur": 1.8,
+        "rms": 0.1618,
+        "source": "sets/roger/_tomas t2"
+      }
+    }
   }
 }
