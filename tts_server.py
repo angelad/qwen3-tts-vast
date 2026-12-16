@@ -170,7 +170,8 @@ def load_refs_manifest():
             k: [os.path.join(REF_DIR, f) for f in (v.get('files') or [v['file']])]
             for k, v in info.get('sfx', {}).items() if v.get('file')
         }
-        enriched = {'language': 'Spanish', 'sfx': sfx_map}
+        lang = info.get('language') or 'Spanish'
+        enriched = {'language': lang, 'sfx': sfx_map}
 
         normal = clips.get('normal')
         if normal:
@@ -191,7 +192,7 @@ def load_refs_manifest():
         if 'whisper' in clips:
             w = clips['whisper']
             VOICE_PROFILES[f'{base_name}-whisper'] = {
-                'language': 'Spanish',
+                'language': lang,
                 'ref': os.path.join(REF_DIR, w['file']),
                 'ref_text': w['text'],
                 'default_whisper': True,
@@ -770,9 +771,18 @@ def encode_audio(wav: np.ndarray, sr: int, fmt: str) -> tuple[bytes, str]:
                 pass
 
 
+class SpeechSegment(BaseModel):
+    text: str
+    voice: Optional[str] = None
+    # Sólo marca el tramo como narración (para el ambiente del plugin); la voz se sintetiza normal.
+    narration: Optional[bool] = None
+
+
 class SpeechRequest(BaseModel):
-    input: str
+    input: Optional[str] = ''
     voice: str = 'stokie'
+    # Varias voces en una sola petición: [{text, voice, narration?}] -> un único WAV unido, en orden.
+    segments: Optional[list[SpeechSegment]] = None
     language: Optional[str] = None
     clone_mode: Optional[str] = 'auto'
     speed: Optional[float] = 1.0
@@ -827,23 +837,56 @@ def health():
     }
 
 
-@app.post('/v1/audio/speech')
-def synthesize(req: SpeechRequest):
-    voice_key = (req.voice or 'stokie').strip().lower()
-    voice_key = VOICE_ALIASES.get(voice_key, voice_key)
-    profile = VOICE_PROFILES.get(voice_key) or VOICE_PROFILES['stokie']
+MAX_REQUEST_SEGMENTS = 24
+
+
+def resolve_profile(voice: Optional[str]) -> tuple[str, dict]:
+    key = (voice or 'stokie').strip().lower()
+    key = VOICE_ALIASES.get(key, key)
+    if key not in VOICE_PROFILES:
+        key = 'stokie'
+    profile = VOICE_PROFILES[key]
     if not os.path.exists(profile['ref']):
         raise HTTPException(status_code=500, detail=f"Missing reference audio: {profile['ref']}")
+    return key, profile
 
-    raw_input = req.input or ''
+
+def parse_text_parts(raw_input: str) -> list[tuple[bool, str]]:
+    raw_input = raw_input or ''
     if '*' in raw_input:
-        segments = split_narration_dialogue(raw_input)
-    else:
-        segments = [(False, raw_input.strip('"\u201c\u201d\u00ab\u00bb').strip())]
+        return split_narration_dialogue(raw_input)
+    return [(False, raw_input.strip('"\u201c\u201d\u00ab\u00bb').strip())]
+
+
+def build_jobs(req: 'SpeechRequest') -> list[tuple[str, dict, bool, bool, str]]:
+    """Lista ordenada de (voz, perfil, marca_narraci\u00f3n, sintetizar_como_narraci\u00f3n, texto)."""
+    jobs: list[tuple[str, dict, bool, bool, str]] = []
+    if req.segments:
+        if len(req.segments) > MAX_REQUEST_SEGMENTS:
+            raise HTTPException(status_code=400, detail=f'Too many segments (max {MAX_REQUEST_SEGMENTS})')
+        for seg in req.segments:
+            key, profile = resolve_profile(seg.voice or req.voice)
+            for is_narr, text in parse_text_parts(seg.text):
+                if not text:
+                    continue
+                if seg.narration is None:
+                    jobs.append((key, profile, is_narr, is_narr, text))
+                else:
+                    # Voz de narrador expl\u00edcita: se oye con su voz normal, sin el filtro de pensamiento.
+                    jobs.append((key, profile, bool(seg.narration), False, text))
+        return jobs
+    key, profile = resolve_profile(req.voice)
+    return [(key, profile, n, n, t) for n, t in parse_text_parts(req.input or '')]
+
+
+@app.post('/v1/audio/speech')
+def synthesize(req: SpeechRequest):
+    jobs = build_jobs(req)
 
     chunks: list[np.ndarray] = []
     out_sr = DEFAULT_SR
     prev_is_narration: Optional[bool] = None
+    prev_voice: Optional[str] = None
     # Tramos (muestra inicial, final, narración?, texto) para que el plugin ponga ambiente sólo en la narración.
     seg_marks: list[dict] = []
 
@@ -854,8 +897,13 @@ def synthesize(req: SpeechRequest):
             m['fx'] = [{'at': int(start + off), 'k': k} for off, k in fx_points]
         seg_marks.append(m)
 
+    def _pause() -> float:
+        if prev_voice is not None and prev_voice != voice_key:
+            return 0.30
+        return 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
+
     with _lock:
-        for is_narration, seg_text in segments:
+        for voice_key, profile, is_narration, synth_narration, seg_text in jobs:
             # Marcas [fx:...] del plugin: puntos de la narración donde se insertará un efecto de sonido.
             fx_pieces = [(seg_text, None)]
             if is_narration and '[fx:' in seg_text:
@@ -875,16 +923,16 @@ def synthesize(req: SpeechRequest):
                 if sfx_only is None or len(sfx_only) == 0:
                     continue
                 if chunks:
-                    pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
-                    chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
+                    chunks.append(np.zeros(int(out_sr * _pause()), dtype=np.float32))
                 chunks.append(sfx_only)
                 _mark(sfx_only, is_narration, seg_text)
                 prev_is_narration = is_narration
+                prev_voice = voice_key
                 continue
 
             ref_audio, ref_text, use_xvec, use_soft_fx, temp = select_ref_and_mode(
                 profile=profile,
-                is_narration=is_narration,
+                is_narration=synth_narration,
                 tags=tags,
                 clone_mode=req.clone_mode or 'auto',
             )
@@ -930,11 +978,11 @@ def synthesize(req: SpeechRequest):
                     seg_wav = np.concatenate([sfx_wav, breath_gap, seg_wav])
 
             if chunks:
-                pause_sec = 0.24 if (prev_is_narration is not None and prev_is_narration != is_narration) else 0.14
-                chunks.append(np.zeros(int(out_sr * pause_sec), dtype=np.float32))
+                chunks.append(np.zeros(int(out_sr * _pause()), dtype=np.float32))
             chunks.append(seg_wav)
             _mark(seg_wav, is_narration, seg_text, fx_points)
             prev_is_narration = is_narration
+            prev_voice = voice_key
 
     if not chunks:
         raise HTTPException(status_code=400, detail='Empty audio synthesis')
